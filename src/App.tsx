@@ -24,8 +24,10 @@ function Redirect({ to }: { to: string }) {
 /** Members-only gate. Access comes from the subscription status only. */
 function Members({ children, admin = false, allowNoPlan = false }: { children: (me: Member) => ReactNode; admin?: boolean; allowNoPlan?: boolean }) {
   const me = auth.useSession();
+  const ready = auth.useReady();
   const lang = useLang();
   const { pathname, query } = useRouter();
+  if (!ready) return null; // still checking the saved session: don't bounce a signed-in member to log in
   if (!me) {
     const here = pathname + (query.toString() ? `?${query}` : '');
     return <Redirect to={lp(lang, `/login?next=${encodeURIComponent(here)}`)} />;
@@ -33,6 +35,12 @@ function Members({ children, admin = false, allowNoPlan = false }: { children: (
   if (admin && me.role !== 'admin') return <Redirect to={lp(lang, '/dashboard')} />;
   if (!allowNoPlan && !hasAccess(me)) return <Redirect to={lp(lang, '/membership')} />;
   return <>{children(me)}</>;
+}
+
+function AdminToEnglish() {
+  const { query } = useRouter();
+  const q = query.toString();
+  return <Redirect to={`/en/admin${q ? `?${q}` : ''}`} />;
 }
 
 type Route = [pattern: string, render: (p: Record<string, string>) => ReactNode];
@@ -56,7 +64,8 @@ const routes: Route[] = [
   ['/:lang/courses/:id', (p) => <Members>{(me) => <CoursePage me={me} id={p.id} />}</Members>],
   ['/:lang/ask', () => <Members>{(me) => <AskPage me={me} />}</Members>],
   ['/:lang/account', () => <Members allowNoPlan>{(me) => <AccountPage me={me} />}</Members>],
-  ['/:lang/admin', () => <Members admin>{() => <AdminPage />}</Members>],
+  // Admin is English only (owner's decision, 28 Nov 2026): /es/admin always opens /en/admin.
+  ['/:lang/admin', (p) => (p.lang === 'es' ? <AdminToEnglish /> : <Members admin>{() => <AdminPage />}</Members>)],
 ];
 
 function Routes() {
