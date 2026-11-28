@@ -121,10 +121,20 @@ export function Field({ label, hint, error, children, optional }: { label: strin
   );
 }
 
-// ---------- Thumbnails (drawn, never photos presented as Jean) ----------
-export function Thumb({ hue, label, className = '', ratio = 'aspect-video' }: { hue: number; label?: string; className?: string; ratio?: string }) {
+// ---------- Thumbnails: the uploaded image, or a drawn placeholder (never photos presented as Jean) ----------
+export function Thumb({ hue, label, className = '', ratio = 'aspect-video', src }: { hue: number; label?: string; className?: string; ratio?: string; src?: string | null }) {
   const { t } = useTranslation();
   const id = useId().replace(/:/g, '');
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden rounded-[4px] bg-surface-2 ${ratio} ${className}`}>
+        <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        {label && (
+          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-2 pb-2 pt-6 font-display text-[13px] font-semibold uppercase tracking-wide text-fg/90">{label}</span>
+        )}
+      </div>
+    );
+  }
   return (
     <div className={`relative overflow-hidden rounded-[4px] bg-surface-2 ${ratio} ${className}`}>
       <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -153,7 +163,7 @@ export function VideoCard({ item, progress, categoryName, wide = false }: { item
   return (
     <Link to={lp(lang, `/video/${item.video.id}`)} className={`group block ${wide ? 'w-[72vw] max-w-[300px] shrink-0 sm:w-[280px]' : ''}`}>
       <div className="relative">
-        <Thumb hue={item.video.thumbHue} label={categoryName} className="transition-opacity group-hover:opacity-90" />
+        <Thumb hue={item.video.thumbHue} src={db.imageUrl(item.video.thumbnailName)} label={categoryName} className="transition-opacity group-hover:opacity-90" />
         <span className="absolute bottom-2 right-2 rounded-[2px] bg-black/75 px-1.5 text-xs tabular-nums">{clock(item.v.durationSec)}</span>
         {progress && (
           <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">

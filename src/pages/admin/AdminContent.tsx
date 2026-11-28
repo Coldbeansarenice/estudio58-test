@@ -20,6 +20,50 @@ function FileField({ label, accept, onFile, chosen }: { label: string; accept: s
   );
 }
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // same limit as the "media" storage bucket
+
+/** Thumbnail / cover picker: uploads straight away and shows what members will see. */
+function ImageField({ label, folder, value, hue, ratio, onChange }: {
+  label: string; folder: 'thumbnails' | 'covers'; value: string | null | undefined; hue: number; ratio?: string;
+  onChange: (path: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pick = async (f: File) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { toast(t('admin.images.wrongType')); return; }
+    if (f.size > MAX_IMAGE_BYTES) { toast(t('admin.images.tooBig')); return; }
+    setBusy(true);
+    try { onChange(await db.uploadImage(f, folder)); } catch { toast(t('admin.images.failed')); } finally { setBusy(false); }
+  };
+  return (
+    <div className="grid gap-3 sm:grid-cols-[160px_1fr] sm:items-start">
+      <Thumb hue={hue} src={db.imageUrl(value)} ratio={ratio} />
+      <div>
+        <FileField label={label} accept="image/jpeg,image/png,image/webp" onFile={pick}
+          chosen={busy ? null : value && db.mode === 'demo' ? value : null} />
+        <p className="hint">{busy ? t('admin.images.uploading') : t('admin.images.hint')}</p>
+        {value && !busy && db.mode === 'supabase' && (
+          <button type="button" className="btn-quiet mt-1 !min-h-9 !px-2 text-sm" onClick={() => onChange(null)}>{t('admin.images.remove')}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Reads a video file's length in the browser, so the admin doesn't have to type it. */
+function readDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const el = document.createElement('video');
+    el.preload = 'metadata';
+    const done = (v: number | null) => { URL.revokeObjectURL(url); resolve(v); };
+    el.onloadedmetadata = () => done(Number.isFinite(el.duration) ? Math.round(el.duration) : null);
+    el.onerror = () => done(null);
+    el.src = url;
+  });
+}
+
 function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -34,7 +78,7 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
   const save = async () => {
     const versions: Video['versions'] = {};
     for (const l of LANGS) if (ver[l].title.trim()) versions[l] = { ...ver[l], title: ver[l].title.trim(), description: ver[l].description.trim() };
-    await db.saveVideo({ ...v, versions });
+    try { await db.saveVideo({ ...v, versions }); } catch { toast(t('auth.errors.generic')); return; }
     toast(t('common.saved'));
     onClose();
   };
@@ -54,7 +98,8 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
             {CONTENT_TYPES.map((c) => <option key={c} value={c}>{t(`types.${c}`)}</option>)}
           </select>)}</Field>
       </div>
-      <FileField label={t('admin.videos.thumbnail')} accept="image/*" chosen={v.thumbnailName} onFile={(f) => setV({ ...v, thumbnailName: f.name })} />
+      <ImageField label={t('admin.videos.thumbnail')} folder="thumbnails" value={v.thumbnailName} hue={v.thumbHue}
+        onChange={(path) => setV((cur) => ({ ...cur, thumbnailName: path }))} />
       <div className="flex flex-wrap gap-4">
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-[#F2B90F]" checked={v.status === 'published'} onChange={(e) => setV({ ...v, status: e.target.checked ? 'published' : 'draft' })} />{t('admin.videos.published')}</label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-[#F2B90F]" checked={v.featured} onChange={(e) => setV({ ...v, featured: e.target.checked })} />{t('admin.videos.featured')}</label>
@@ -67,6 +112,8 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
           <Field label={t('admin.videos.description')}>{(id) => <textarea id={id} lang={l} className="input" rows={3} value={ver[l].description} onChange={(e) => setLangField(l, 'description', e.target.value)} />}</Field>
           <FileField label={t('admin.videos.file')} accept="video/*" chosen={files[l]} onFile={async (f) => {
             setFiles((s) => ({ ...s, [l]: f.name }));
+            const seconds = await readDuration(f);
+            if (seconds) setVer((s) => ({ ...s, [l]: { ...s[l], durationSec: seconds } }));
             const r = await videoService.upload(f);
             setVer((s) => ({ ...s, [l]: { ...s[l], assetId: r.assetId } }));
           }} />
@@ -101,7 +148,7 @@ export function AdminVideos() {
       <ul className="divide-y divide-line rounded-[6px] border border-line">
         {list.map((v) => (
           <li key={v.id} className="flex flex-wrap items-center gap-3 p-3">
-            <Thumb hue={v.thumbHue} className="w-24 shrink-0" />
+            <Thumb hue={v.thumbHue} src={db.imageUrl(v.thumbnailName)} className="w-24 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{title(v)}</p>
               <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs">
@@ -190,12 +237,14 @@ function CourseEditor({ initial, onClose }: { initial: Course; onClose: () => vo
   const save = async () => {
     const versions: Course['versions'] = {};
     for (const l of LANGS) if (ver[l].title.trim()) versions[l] = { ...ver[l], title: ver[l].title.trim() };
-    await db.saveCourse({ ...c, versions });
+    try { await db.saveCourse({ ...c, versions }); } catch { toast(t('auth.errors.generic')); return; }
     toast(t('common.saved'));
     onClose();
   };
   return (
     <div className="space-y-5">
+      <ImageField label={t('admin.courses.cover')} folder="covers" value={c.coverPath} hue={c.coverHue} ratio="aspect-[16/8]"
+        onChange={(path) => setC((cur) => ({ ...cur, coverPath: path }))} />
       <div className="flex flex-wrap items-end gap-4">
         <Field label={t('admin.videos.level')}>{(id) => (
           <select id={id} className="input" value={c.level} onChange={(e) => setC({ ...c, level: e.target.value as Course['level'] })}>
@@ -234,7 +283,7 @@ export function AdminCourses() {
       <ul className="divide-y divide-line rounded-[6px] border border-line">
         {data.courses.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-3 p-3">
-            <Thumb hue={c.coverHue} className="w-24 shrink-0" />
+            <Thumb hue={c.coverHue} src={db.imageUrl(c.coverPath)} className="w-24 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{title(c)}</p>
               <p className="mt-0.5 flex flex-wrap gap-1.5 text-xs">

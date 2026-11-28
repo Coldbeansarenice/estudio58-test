@@ -43,6 +43,7 @@ export interface Video {
   featured: boolean;
   createdAt: string; // ISO
   thumbHue: number; // demo thumbnails are drawn, not photos
+  /** Thumbnail image in storage (Supabase: path in the "media" bucket; demo: file name only). */
   thumbnailName?: string | null;
   versions: Partial<Record<Lang, VideoVersion>>;
   isDemo?: boolean;
@@ -59,6 +60,8 @@ export interface Course {
   level: Level;
   status: 'draft' | 'published';
   coverHue: number;
+  /** Cover image in storage (Supabase: path in the "media" bucket). null = drawn placeholder. */
+  coverPath?: string | null;
   versions: Partial<Record<Lang, CourseVersion>>;
   isDemo?: boolean;
 }
