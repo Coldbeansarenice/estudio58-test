@@ -42,6 +42,10 @@ export interface DatabaseAdapter {
   saveCategories(categories: Category[]): Promise<void>;
   saveSettings(patch: Partial<SiteSettings>): Promise<void>;
   inviteFromWaitlist(memberId: string): Promise<void>;
+  /** Admin: store a thumbnail or cover image. Returns what to save in thumbnailName / coverPath. */
+  uploadImage(file: File, folder: 'thumbnails' | 'covers'): Promise<string>;
+  /** Link to show a stored image, or null to draw the placeholder. */
+  imageUrl(path: string | null | undefined): string | null;
 }
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -51,6 +55,9 @@ const demoDb: DatabaseAdapter = {
   mode: 'demo',
   useData: useDemoState,
   snapshot: demoStore.get,
+  // Demo: nothing is stored; only the file name is kept and the drawn placeholder stays.
+  async uploadImage(file) { return file.name; },
+  imageUrl() { return null; },
   async joinWaitlist(memberId) {
     const s = demoStore.get();
     if (s.waitlist.some((w) => w.memberId === memberId)) return;

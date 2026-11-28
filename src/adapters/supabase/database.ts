@@ -42,6 +42,23 @@ export const supabaseDb: DatabaseAdapter = {
     if (!Object.keys(cols).length) return;
     check('update profile', await sb().from('profiles').update(cols).eq('id', memberId));
     sbStore.set((s) => ({ members: s.members.map((m) => (m.id === memberId ? { ...m, ...patch } : m)) }));
+    // Supabase's emails pick their language from the login's `lang` (set at sign-up); keep it in step.
+    if (patch.lang !== undefined && memberId === sbStore.get().sessionMemberId) {
+      const { error } = await sb().auth.updateUser({ data: { lang: patch.lang } });
+      if (error) console.error('[supabase] email language:', error.message);
+    }
+  },
+
+  async uploadImage(file, folder) {
+    const ext = (file.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+    check('upload image', await sb().storage.from('media').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false }));
+    return path;
+  },
+
+  imageUrl(path) {
+    if (!path || !path.includes('/')) return null; // demo-era file names aren't stored images
+    return sb().storage.from('media').getPublicUrl(path).data.publicUrl;
   },
 
   async deleteAccount(memberId) {
@@ -161,7 +178,7 @@ export const supabaseDb: DatabaseAdapter = {
 
   async saveCourse(course: Course) {
     const id = dbId(course.id);
-    check('save course', await sb().from('courses').upsert({ id, level: course.level, status: course.status }));
+    check('save course', await sb().from('courses').upsert({ id, level: course.level, status: course.status, cover_path: course.coverPath ?? null }));
     for (const l of ['en', 'es'] as const) {
       const v = course.versions[l];
       check('clear lessons', await sb().from('course_lessons').delete().eq('course_id', id).eq('lang', l));

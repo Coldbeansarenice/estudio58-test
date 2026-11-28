@@ -246,7 +246,7 @@ function Player({ me, item }: { me: Member; item: LocalVideo }) {
   return (
     <div ref={box} className={`relative overflow-hidden bg-black ${fs ? 'flex h-full flex-col justify-center' : 'rounded-[6px] border border-line'}`}>
       <button className="relative block w-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('video.pause') : t('video.play')}>
-        <Thumb hue={item.video.thumbHue} label={item.v.title} className="!rounded-none" />
+        <Thumb hue={item.video.thumbHue} src={db.imageUrl(item.video.thumbnailName)} label={item.v.title} className="!rounded-none" />
         {!playing && <span className="absolute inset-0 grid place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-ink"><Icon name="play" size={28} /></span></span>}
         {playing && <span className="absolute left-3 top-3 rounded-[2px] bg-black/70 px-2 py-0.5 text-xs tabular-nums text-gold">▶ {speed}×</span>}
       </button>
@@ -347,7 +347,7 @@ export function CoursesPage({ me }: { me: Member }) {
             const total = lessons.reduce((s, l) => s + l.v.durationSec, 0);
             return (
               <Link key={course.id} to={lp(lang, `/courses/${course.id}`)} className="card group block overflow-hidden hover:border-gold/60">
-                <Thumb hue={course.coverHue} className="!rounded-none" ratio="aspect-[16/8]" />
+                <Thumb hue={course.coverHue} src={db.imageUrl(course.coverPath)} className="!rounded-none" ratio="aspect-[16/8]" />
                 <div className="p-4">
                   <p className="text-xs text-muted">{t(`levels.${course.level}`)} · {t('courses.lessons', { count: lessons.length })} · {t('courses.total', { time: totalTime(total) })}</p>
                   <h2 className="mt-1 text-2xl font-bold group-hover:text-gold">{c.title}</h2>
@@ -378,7 +378,7 @@ export function CoursePage({ me, id }: { me: Member; id: string }) {
   const total = lessons.reduce((s, l) => s + l.v.durationSec, 0);
   return (
     <div className="wrap max-w-4xl py-8">
-      <Thumb hue={course.course.coverHue} ratio="aspect-[16/7]" className="border border-line" />
+      <Thumb hue={course.course.coverHue} src={db.imageUrl(course.course.coverPath)} ratio="aspect-[16/7]" className="border border-line" />
       <p className="mt-5 text-sm text-muted">{t(`levels.${course.course.level}`)} · {t('courses.lessons', { count: lessons.length })} · {t('courses.total', { time: totalTime(total) })}</p>
       <h1 className="mt-1 text-[clamp(36px,8vw,56px)] font-extrabold">{c.title}</h1>
       <p className="mt-2 text-fg/85">{c.description}</p>
