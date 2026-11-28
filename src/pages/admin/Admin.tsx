@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { db, serviceStatus } from '../../adapters';
+import { auth, db, serviceStatus } from '../../adapters';
 import { coachingPlacesUsed } from '../../lib/access';
 import { lp, useLang } from '../../lib/content';
 import { longDate, money, shortDate } from '../../lib/format';
@@ -47,7 +47,7 @@ function Overview() {
         <Stat label={t('admin.overview.drafts')} value={data.videos.filter((v) => v.status === 'draft').length} />
         <Stat label={t('admin.overview.newMembers')} value={fresh} />
       </div>
-      <p className="-mt-4 text-xs text-muted">{t('common.demoData')}</p>
+      {db.mode === 'demo' && <p className="-mt-4 text-xs text-muted">{t('common.demoData')}</p>}
 
       <section>
         <h2 className="mb-3 text-2xl font-bold">{t('admin.overview.services')}</h2>
@@ -103,7 +103,7 @@ function Members() {
   const data = db.useData();
   return (
     <div>
-      <p className="mb-3 text-sm text-muted">{t('admin.members.noCards')} · {t('common.demoData')}</p>
+      <p className="mb-3 text-sm text-muted">{t('admin.members.noCards')}{db.mode === 'demo' && ` · ${t('common.demoData')}`}</p>
       <div className="overflow-x-auto rounded-[6px] border border-line">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="bg-surface text-muted">
@@ -139,7 +139,10 @@ export function AdminPage() {
     <div className="wrap py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[clamp(40px,8vw,56px)] font-extrabold">{t('admin.title')}</h1>
-        <p className="flex items-center gap-2 text-sm text-muted"><DemoTag />{t('admin.demoNote')}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          {db.mode === 'demo' && <p className="flex items-center gap-2 text-sm text-muted"><DemoTag />{t('admin.demoNote')}</p>}
+          <button className="btn-ghost !min-h-10" onClick={async () => { await auth.signOut(); navigate(lp(lang, ''), { replace: true }); }}>{t('account.logout')}</button>
+        </div>
       </div>
       <div className="rail mt-4 border-b border-line !pb-0" role="tablist">
         {TABS.map((x) => (

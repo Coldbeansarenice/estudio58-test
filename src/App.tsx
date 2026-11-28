@@ -37,6 +37,12 @@ function Members({ children, admin = false, allowNoPlan = false }: { children: (
   return <>{children(me)}</>;
 }
 
+function AdminToEnglish() {
+  const { query } = useRouter();
+  const q = query.toString();
+  return <Redirect to={`/en/admin${q ? `?${q}` : ''}`} />;
+}
+
 type Route = [pattern: string, render: (p: Record<string, string>) => ReactNode];
 
 const routes: Route[] = [
@@ -58,7 +64,8 @@ const routes: Route[] = [
   ['/:lang/courses/:id', (p) => <Members>{(me) => <CoursePage me={me} id={p.id} />}</Members>],
   ['/:lang/ask', () => <Members>{(me) => <AskPage me={me} />}</Members>],
   ['/:lang/account', () => <Members allowNoPlan>{(me) => <AccountPage me={me} />}</Members>],
-  ['/:lang/admin', () => <Members admin>{() => <AdminPage />}</Members>],
+  // Admin is English only (owner's decision, 28 Nov 2026): /es/admin always opens /en/admin.
+  ['/:lang/admin', (p) => (p.lang === 'es' ? <AdminToEnglish /> : <Members admin>{() => <AdminPage />}</Members>)],
 ];
 
 function Routes() {

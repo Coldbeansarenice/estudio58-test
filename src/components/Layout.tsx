@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { auth, db } from '../adapters';
 import { hasAccess } from '../lib/access';
@@ -125,7 +126,15 @@ function Header() {
   const me = auth.useSession();
   const member = hasAccess(me);
   const [menu, setMenu] = useState(false);
+  const { pathname } = useRouter();
+  const isAdminPage = /^\/(en|es)\/admin(\/|$)/.test(pathname);
   const L = (p: string) => lp(lang, p);
+  // Stop the page behind the open menu from scrolling.
+  useEffect(() => {
+    if (!menu) return;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [menu]);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/92 backdrop-blur">
       <div className="wrap flex h-14 items-center gap-6">
@@ -148,10 +157,13 @@ function Header() {
           )}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-          <LangSwitch className="mr-1" />
+          {/* The admin area is English only, so no language switch there. */}
+          {!isAdminPage && <LangSwitch className="mr-1" />}
           {me && <Bell />}
           {me ? (
-            <Link to={L('/account')} className="btn-quiet hidden !min-h-10 !px-2 md:inline-flex" aria-label={t('nav.account')}><Icon name="user" /></Link>
+            // Shown on phones too: the admin's tab bar has "Admin" instead of "Account",
+            // so this is their way to My account (and Log out).
+            <Link to={L('/account')} className="btn-quiet !min-h-10 !px-2" aria-label={t('nav.account')}><Icon name="user" /></Link>
           ) : (
             <>
               <Link to={L('/login')} className="btn-quiet hidden md:inline-flex">{t('nav.login')}</Link>
@@ -161,8 +173,10 @@ function Header() {
           )}
         </div>
       </div>
-      {menu && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-ink md:hidden">
+      {/* Rendered on <body>: the header's backdrop-blur would otherwise shrink this
+          "fixed" layer to the header's height, leaving the menu see-through below it. */}
+      {menu && createPortal(
+        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink md:hidden" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
           <div className="wrap flex h-14 items-center justify-between">
             <Wordmark to={L('')} />
             <button className="btn-quiet !px-2" onClick={() => setMenu(false)} aria-label={t('nav.closeMenu')}><Icon name="close" /></button>
@@ -173,7 +187,8 @@ function Header() {
             ))}
             <Link to={L('/membership')} className="btn-gold mt-6 w-full">{t('nav.join')}</Link>
           </nav>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
