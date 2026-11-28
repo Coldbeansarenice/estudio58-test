@@ -23,7 +23,7 @@ interface VideoRow {
   featured: boolean; thumbnail_path: string | null; is_demo: boolean; created_at: string; video_versions: VideoVersionRow[];
 }
 interface CourseRow {
-  id: string; level: Level; status: 'draft' | 'published'; is_demo: boolean;
+  id: string; level: Level; status: 'draft' | 'published'; cover_path: string | null; is_demo: boolean;
   course_versions: { lang: Lang; title: string; description: string }[];
   course_lessons: { lang: Lang; position: number; video_id: string }[];
 }
@@ -92,7 +92,7 @@ function toCourse(r: CourseRow): Course {
       .sort((a, b) => a.position - b.position).map((l) => l.video_id);
     versions[v.lang] = { title: v.title, description: v.description, lessonIds };
   }
-  return { id: r.id, level: r.level, status: r.status, coverHue: hue(r.id), versions, isDemo: r.is_demo };
+  return { id: r.id, level: r.level, status: r.status, coverHue: hue(r.id), coverPath: r.cover_path, versions, isDemo: r.is_demo };
 }
 
 function toRequest(r: RequestRow): AskRequest {

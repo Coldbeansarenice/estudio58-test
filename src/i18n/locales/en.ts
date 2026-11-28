@@ -231,6 +231,10 @@ const en = {
       outbox: 'Demo email outbox', outboxEmpty: 'No emails yet.', waitlist: 'Coaching waitlist',
       waitlistEmpty: 'Nobody on the waitlist.', invite: 'Invite', invited: 'Invited',
     },
+    images: {
+      hint: 'JPG, PNG or WebP, up to 5 MB. Landscape (16:9) looks best.', uploading: 'Uploading…', remove: 'Remove image',
+      wrongType: 'Use a JPG, PNG or WebP image.', tooBig: 'That image is over 5 MB. Choose a smaller one.', failed: 'The image could not be uploaded. Please try again.',
+    },
     videos: {
       new: 'New video', search: 'Search videos', title: 'Title', status: 'Status', langs: 'Languages',
       draft: 'Draft', published: 'Published', featured: 'Featured', publish: 'Publish', unpublish: 'Unpublish',
@@ -241,6 +245,7 @@ const en = {
       durationAuto: 'Length is read from the file automatically.', edit: 'Edit video', untitled: 'Untitled',
     },
     courses: {
+      cover: 'Cover image',
       new: 'New course', edit: 'Edit course', lessonsEn: 'English lessons', lessonsEs: 'Spanish lessons',
       addLesson: 'Add a lesson', dragHint: 'Drag to reorder, or use the arrows.', deleteConfirm: 'Delete the course “{{title}}”? The videos stay in the library.',
       noLessons: 'No lessons yet.', onlyWithLang: 'Only videos with a {{lang}} version can be added here.',

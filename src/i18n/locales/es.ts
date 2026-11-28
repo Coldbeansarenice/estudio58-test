@@ -234,6 +234,10 @@ const es: Resource = {
       outbox: 'Correos de demostración', outboxEmpty: 'Aún no hay correos.', waitlist: 'Lista de espera de Entrenamiento',
       waitlistEmpty: 'No hay nadie en la lista de espera.', invite: 'Invitar', invited: 'Invitado',
     },
+    images: {
+      hint: 'JPG, PNG o WebP, hasta 5 MB. Horizontal (16:9) queda mejor.', uploading: 'Subiendo…', remove: 'Quitar imagen',
+      wrongType: 'Usa una imagen JPG, PNG o WebP.', tooBig: 'Esa imagen supera los 5 MB. Elige una más pequeña.', failed: 'No se pudo subir la imagen. Inténtalo de nuevo.',
+    },
     videos: {
       new: 'Nuevo vídeo', search: 'Buscar vídeos', title: 'Título', status: 'Estado', langs: 'Idiomas',
       draft: 'Borrador', published: 'Publicado', featured: 'Destacado', publish: 'Publicar', unpublish: 'Despublicar',
@@ -244,6 +248,7 @@ const es: Resource = {
       durationAuto: 'La duración se lee del archivo automáticamente.', edit: 'Editar vídeo', untitled: 'Sin título',
     },
     courses: {
+      cover: 'Imagen de portada',
       new: 'Nuevo curso', edit: 'Editar curso', lessonsEn: 'Lecciones en inglés', lessonsEs: 'Lecciones en español',
       addLesson: 'Añadir una lección', dragHint: 'Arrastra para reordenar o usa las flechas.', deleteConfirm: '¿Eliminar el curso «{{title}}»? Los vídeos se quedan en la biblioteca.',
       noLessons: 'Aún no hay lecciones.', onlyWithLang: 'Aquí solo se pueden añadir vídeos con versión en {{lang}}.',
