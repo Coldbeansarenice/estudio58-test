@@ -1,16 +1,28 @@
-// GET /api/health  →  which server settings are present and working. Never returns any key or secret:
-// only yes/no answers, the key KIND (test/live/secret/legacy) and its length, to spot copy/paste mistakes.
+// GET /api/health  →  which server settings are present and working.
+// NEVER returns a key, a secret, or any raw error text (error messages can contain the values
+// that caused them). Only yes/no answers, the key KIND (test/live/secret/legacy) and its length.
 import { admin, json, stripe } from './_lib/server.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const plain = (s: string) => /^[\x21-\x7e]*$/.test(s); // printable ASCII only, no spaces, no •••• or line breaks
-
 function describe(raw: string | undefined, kinds: Record<string, string>) {
-  const v = (raw ?? '').trim();
+  const original = raw ?? '';
+  const v = original.replace(/\s+/g, '');
   if (!v) return { set: false };
   const kind = Object.entries(kinds).find(([prefix]) => v.startsWith(prefix))?.[1] ?? 'unexpected (not a key?)';
-  return { set: true, kind, length: v.length, plainText: plain(v) };
+  return {
+    set: true, kind, length: v.length,
+    hadSpacesOrLineBreaks: v.length !== original.length, // removed automatically, but worth re-copying
+    plainText: /^[\x21-\x7e]*$/.test(v), // false = odd characters such as •••• (a masked copy)
+  };
+}
+
+/** A short, safe reason: a fixed category, never the provider's message. */
+function reason(err: unknown): string {
+  const e = err as { status?: number; code?: string; type?: string; name?: string };
+  if (e?.name === 'TypeError') return 'no: the key contains characters that cannot be sent';
+  if (e?.status === 401 || e?.type === 'StripeAuthenticationError' || e?.code === 'PGRST301') return 'no: the key was rejected';
+  return 'no: could not connect';
 }
 
 export async function GET(): Promise<Response> {
@@ -24,15 +36,15 @@ export async function GET(): Promise<Response> {
 
   try {
     const { error } = await admin().from('site_settings').select('id').limit(1);
-    report.supabaseWorks = error ? `no: ${error.message}` : 'yes';
+    report.supabaseWorks = error ? reason(error) : 'yes';
   } catch (err) {
-    report.supabaseWorks = `no: ${(err as Error).message}`;
+    report.supabaseWorks = reason(err);
   }
   try {
     const b = await stripe().balance.retrieve();
     report.stripeWorks = `yes (${b.livemode ? 'LIVE mode' : 'test mode'})`;
   } catch (err) {
-    report.stripeWorks = `no: ${(err as Error).message}`;
+    report.stripeWorks = reason(err);
   }
   return json(200, report);
 }

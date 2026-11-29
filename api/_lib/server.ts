@@ -7,7 +7,9 @@ import Stripe from 'stripe';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
 declare const process: { env: Record<string, string | undefined> };
-const env = (k: string) => process.env[k]?.trim() || undefined;
+// Keys never contain spaces or line breaks, but dashboards can add them when a long key wraps on screen
+// and is copied: remove them all, not just at the ends.
+const env = (k: string) => process.env[k]?.replace(/\s+/g, '') || undefined;
 
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -43,7 +45,8 @@ export async function userFrom(request: Request): Promise<User | null> {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) return null;
   const { data, error } = await admin().auth.getUser(token);
-  if (error) console.error('[auth] could not check the login:', error.name, error.status ?? '', error.message);
+  // Log the kind of failure only: some error messages repeat the key that caused them.
+  if (error) console.error('[auth] could not check the login:', error.name, error.status ?? '');
   return error ? null : data.user;
 }
 
