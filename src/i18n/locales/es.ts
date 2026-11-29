@@ -154,6 +154,8 @@ const es: Resource = {
     sorts: { recent: 'Añadidos recientemente', featured: 'Destacados primero' },
     results_one: '{{count}} vídeo', results_other: '{{count}} vídeos',
     empty: 'Ningún vídeo coincide con estos filtros.', langNote: 'Mostrando vídeos grabados en español.',
+    ip: '© Jean Maltese. Todos los derechos reservados. Estos vídeos son solo para tu entrenamiento personal. No está permitido descargarlos, grabarlos, compartirlos ni revenderlos; hacerlo puede llevar al cierre de tu cuenta y a acciones legales.',
+    ipTerms: 'Condiciones de uso',
   },
   video: {
     notAvailable: 'No disponible en español', notAvailableBody: 'Este vídeo aún no se ha grabado en español.',
@@ -291,7 +293,10 @@ const es: Resource = {
     terms: { title: 'Condiciones de uso', body: [
       'Estudio 58 es una academia online de Jiu Jitsu no-gi dirigida por Jean Maltese.',
       'Una membresía da a una persona acceso al contenido de su plan mientras la suscripción esté activa. Las cuentas son personales y no se pueden compartir.',
-      'Los vídeos y cursos son solo para tu entrenamiento personal. No está permitido descargarlos, grabarlos ni compartirlos.',
+      'Propiedad intelectual. Todos los vídeos, cursos, lecciones, análisis técnicos, textos, imágenes, así como el nombre y el logotipo de Estudio 58, son propiedad de Jean Maltese y están protegidos por los derechos de autor y demás leyes de propiedad intelectual. Todos los derechos reservados.',
+      'Tu membresía te da una licencia personal, no exclusiva e intransferible para ver el contenido para tu propio entrenamiento mientras tu suscripción esté activa. No te da ninguna propiedad sobre el contenido ni ningún derecho a usarlo para otras personas.',
+      'Sin el permiso por escrito de Jean Maltese, no puedes descargar, grabar, capturar la pantalla, copiar, compartir, vender, publicar, retransmitir ni subir el contenido a ningún sitio (incluidas redes sociales y otras webs), ni usarlo para dar clases o crear otros cursos o productos.',
+      'Si incumples estas normas, podemos cerrar tu cuenta sin reembolso, y Jean Maltese puede emprender acciones legales para detener la infracción y reclamar daños y perjuicios, según la legislación irlandesa y de la UE y la del país donde se produzca la infracción.',
       'Entrena con responsabilidad y con supervisión cualificada. Estudio 58 no se hace responsable de lesiones.',
     ] },
     privacy: { title: 'Política de privacidad', body: [

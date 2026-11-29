@@ -108,6 +108,18 @@ export function DashboardPage({ me }: { me: Member }) {
 
 type Dur = 'any' | 'short' | 'medium' | 'long';
 
+/** Owner's intellectual-property notice (29 Nov 2026): on the library and every video page. Full text in the Terms. */
+function IpNotice({ className = '' }: { className?: string }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  return (
+    <p className={`flex items-start gap-1.5 text-xs text-muted ${className}`}>
+      <Icon name="info" size={14} className="mt-0.5 shrink-0" />
+      <span>{t('library.ip')} <Link className="underline hover:text-fg" to={lp(lang, '/legal/terms')}>{t('library.ipTerms')}</Link></span>
+    </p>
+  );
+}
+
 export function LibraryPage({ me }: { me: Member }) {
   const { t } = useTranslation();
   usePageMeta('meta.member', { index: false, title: t('library.title') });
@@ -141,6 +153,7 @@ export function LibraryPage({ me }: { me: Member }) {
     <div className="wrap py-8">
       <h1 className="text-[clamp(40px,9vw,64px)] font-extrabold">{t('library.title')}</h1>
       <p className="mt-1 text-sm text-muted">{t('library.langNote')}</p>
+      <IpNotice className="mt-2" />
       <div className="mt-5 flex gap-2">
         <label className="relative flex-1">
           <span className="sr-only">{t('library.search')}</span>
@@ -304,6 +317,7 @@ export function VideoPage({ me, id }: { me: Member; id: string }) {
           </div>
           <h1 className="mt-3 text-[clamp(30px,6vw,44px)] font-extrabold">{item.v.title}</h1>
           <p className="mt-2 max-w-2xl text-fg/85">{item.v.description}</p>
+          <IpNotice className="mt-3 max-w-2xl" />
           <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <button className={p?.completed ? 'btn-gold' : 'btn-ghost'} aria-pressed={!!p?.completed}
               onClick={() => db.saveProgress(me.id, item.video.id, item.v.durationSec, true)}>

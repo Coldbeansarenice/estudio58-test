@@ -151,6 +151,8 @@ const en = {
     sorts: { recent: 'Recently added', featured: 'Featured first' },
     results_one: '{{count}} video', results_other: '{{count}} videos',
     empty: 'No videos match these filters.', langNote: 'Showing videos recorded in English.',
+    ip: '© Jean Maltese. All rights reserved. These videos are for your personal training only. Downloading, recording, sharing or reselling them is not allowed and may lead to your account being closed and to legal action.',
+    ipTerms: 'Terms of use',
   },
   video: {
     notAvailable: 'Not available in English', notAvailableBody: "This video hasn't been recorded in English yet.",
@@ -288,7 +290,10 @@ const en = {
     terms: { title: 'Terms of use', body: [
       'Estudio 58 is an online no-gi Jiu Jitsu academy run by Jean Maltese.',
       'A membership gives one person access to the content of their plan for as long as the subscription is active. Accounts are personal and may not be shared.',
-      'Videos and courses are for personal training only. Downloading, recording or sharing them is not allowed.',
+      'Intellectual property. All videos, courses, lessons, technique breakdowns, written material, images, and the Estudio 58 name and logo are the property of Jean Maltese and are protected by copyright and other intellectual property laws. All rights reserved.',
+      'Your membership gives you a personal, non-exclusive, non-transferable licence to watch the content for your own training while your subscription is active. It does not give you any ownership of the content or any right to use it for anyone else.',
+      'Without Jean Maltese\'s written permission, you may not download, record, screen-capture, copy, share, sell, publish, stream or upload the content anywhere (including social media and other websites), or use it to teach classes or create other courses or products.',
+      'If you break these rules, we may close your account without a refund, and Jean Maltese may take legal action to stop the infringement and claim damages, under Irish and EU law and the law of the country where the infringement happens.',
       'Train responsibly and with qualified supervision. Estudio 58 is not responsible for injuries.',
     ] },
     privacy: { title: 'Privacy policy', body: [
