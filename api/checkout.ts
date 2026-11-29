@@ -1,0 +1,46 @@
+// POST /api/checkout  { tier, lang }  →  { url } of a Stripe Checkout page (monthly subscription).
+// Access is NOT given here: only the Stripe webhook (api/stripe-webhook.ts) unlocks a plan.
+import {
+  TIERS, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
+  stripe, stripeConfigured, subscriptionOf, taxOn, userFrom, type Tier,
+} from './_lib/server';
+
+export async function POST(request: Request): Promise<Response> {
+  if (!stripeConfigured()) return json(503, { error: 'not_configured' });
+  const user = await userFrom(request);
+  if (!user) return json(401, { error: 'notSignedIn' });
+
+  const body = (await request.json().catch(() => ({}))) as { tier?: string; lang?: string };
+  const tier = body.tier as Tier;
+  if (!TIERS.includes(tier)) return json(400, { error: 'bad_tier' });
+  const lang = asLang(body.lang);
+
+  if (await isAdmin(user.id)) return json(409, { error: 'alreadySubscribed' }); // admins already see everything
+  const sub = await subscriptionOf(user.id);
+  if (hasPaidAccess(sub)) return json(409, { error: 'alreadySubscribed' }); // plan changes go through the portal
+
+  // HANDOFF.md section 5: refuse Coaching when the places are full, however the checkout was reached.
+  if (tier === 'coaching' && (await coachingUsed(user.id)) >= (await settings()).coachingPlaces) {
+    return json(409, { error: 'coachingFull' });
+  }
+
+  try {
+    const customer = await customerFor(user, sub);
+    const origin = originOf(request);
+    const session = await stripe().checkout.sessions.create({
+      mode: 'subscription',
+      customer,
+      client_reference_id: user.id,
+      line_items: [{ price: await priceFor(tier), quantity: 1 }],
+      subscription_data: { metadata: { user_id: user.id } },
+      locale: lang,
+      success_url: `${origin}/${lang}/membership?checkout=success`,
+      cancel_url: `${origin}/${lang}/membership?checkout=cancelled`,
+      ...(taxOn() ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto' as const } } : {}),
+    });
+    return json(200, { url: session.url });
+  } catch (e) {
+    console.error('[checkout]', e);
+    return json(500, { error: 'checkout_failed' });
+  }
+}

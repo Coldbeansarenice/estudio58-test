@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { db, payments } from '../adapters';
 import { allowance } from '../lib/access';
@@ -75,15 +75,18 @@ function NewRequest({ me }: { me: Member }) {
     if (type === 'review' && !/^https:\/\/\S+\.\S+/.test(link.trim())) errs.link = t('ask.linkInvalid');
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    if (oneOff) {
-      const pay = await payments.payOneOffQuestion(me.id);
-      if (pay.kind === 'redirect') { window.location.href = pay.url; return; }
-    }
-    const res = await db.createRequest({
-      memberId: me.id, type, lang, privacy: canChoosePrivacy ? privacy : 'private', subject: subject.trim(), body: body.trim(),
+    const input = {
+      memberId: me.id, type, lang, privacy: canChoosePrivacy ? privacy : 'private' as const, subject: subject.trim(), body: body.trim(),
       link: type === 'review' ? link.trim() : undefined, preferredTime: type === 'call' ? time.trim() : undefined,
       videoId: linked ? linked.video.id : undefined, paidOneOff: oneOff || undefined,
-    });
+    };
+    if (oneOff) {
+      // With Stripe, the page goes to the payment and the question is created once the payment is confirmed.
+      let pay;
+      try { pay = await payments.payOneOffQuestion(input); } catch { toast(t('auth.errors.generic')); return; }
+      if (pay.kind === 'redirect') { window.location.href = pay.url; return; }
+    }
+    const res = await db.createRequest(input);
     if (!res.ok) { toast(t(`ask.errors.${res.error}`)); return; }
     toast(t('ask.sent'));
     setSubject(''); setBody(''); setLink(''); setTime(''); setVideoId(null);
@@ -165,6 +168,16 @@ export function AskPage({ me }: { me: Member }) {
   const data = db.useData();
   const tab = (['new', 'mine', 'public'].includes(query.get('tab') ?? '') ? query.get('tab') : 'new') as 'new' | 'mine' | 'public';
   const mine = data.requests.filter((r) => r.memberId === me.id);
+  // Back from paying for a one-off question: the webhook creates it within seconds, so re-read a few times.
+  const paid = query.get('paid') === '1';
+  const paidCount = useRef(mine.filter((r) => r.paidOneOff).length);
+  const arrived = mine.filter((r) => r.paidOneOff).length > paidCount.current;
+  useEffect(() => {
+    if (!paid || arrived) return;
+    let n = 0;
+    const id = window.setInterval(() => { n += 1; void db.reload(); if (n >= 15) window.clearInterval(id); }, 2000);
+    return () => window.clearInterval(id);
+  }, [paid, arrived]);
   const pub = data.requests.filter((r) => r.privacy === 'public' && r.publicApproved && r.lang === lang && r.status === 'answered');
   const setTab = (x: string) => {
     const q = new URLSearchParams(query);
@@ -179,6 +192,11 @@ export function AskPage({ me }: { me: Member }) {
         <Icon name={data.settings.travelMode ? 'plane' : 'info'} size={18} className="mt-0.5 shrink-0" />
         {data.settings.travelMode ? t('ask.travel') : t('ask.async')}
       </p>
+      {paid && (
+        <p className="mt-3 rounded-[4px] border border-gold/50 p-3 text-sm" role="status">
+          {arrived ? t('ask.paidArrived') : t('ask.paidPending')}
+        </p>
+      )}
       <div role="tablist" className="mt-6 flex gap-1 border-b border-line">
         {(['new', 'mine', 'public'] as const).map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}

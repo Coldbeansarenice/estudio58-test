@@ -15,7 +15,8 @@
     "i18next": "^25.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-i18next": "^16.2.0"
+    "react-i18next": "^16.2.0",
+    "stripe": "^18.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.16",

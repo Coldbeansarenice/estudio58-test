@@ -46,6 +46,8 @@ export interface DatabaseAdapter {
   uploadImage(file: File, folder: 'thumbnails' | 'covers'): Promise<string>;
   /** Link to show a stored image, or null to draw the placeholder. */
   imageUrl(path: string | null | undefined): string | null;
+  /** Fetch fresh data (e.g. while waiting for Stripe to confirm a payment). */
+  reload(): Promise<void>;
 }
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -58,6 +60,7 @@ const demoDb: DatabaseAdapter = {
   // Demo: nothing is stored; only the file name is kept and the drawn placeholder stays.
   async uploadImage(file) { return file.name; },
   imageUrl() { return null; },
+  async reload() { /* demo data is always current */ },
   async joinWaitlist(memberId) {
     const s = demoStore.get();
     if (s.waitlist.some((w) => w.memberId === memberId)) return;
