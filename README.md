@@ -8,6 +8,7 @@ Read `HANDOFF.md` first: it is the brief, and it says what is decided and what i
 
 - **No keys:** the full demo described below.
 - **Supabase:** set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (in Vercel, or in a local `.env` file, which git ignores). Logins, profiles, progress, bookmarks and Ask JLM then use the real database. Payments, video and site emails stay demo until their phases. HANDOFF.md §17 lists the dashboard settings this needs.
+- **Stripe (Phase 5):** also set `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (test keys until going live). Plans and prices are created in Stripe automatically from the prices in /admin. HANDOFF.md §17 has the Stripe dashboard steps.
 - The database schema is `supabase/migrations/20261127_estudio58_core.sql`. It is already applied, so don't run it again.
 
 ## Run it
@@ -40,7 +41,7 @@ Requires Node 20 or newer.
 | Folder | What is in it |
 |---|---|
 | `src/adapters/` | **One file per outside service:** `database.ts` (Supabase), `auth.ts` (Supabase Auth), `payments.ts` (Stripe), `video.ts` (Mux), `email.ts` (Resend). Each one exports an interface plus a demo version. Later phases swap the demo version for the real one. Pages never call a service directly. The Supabase versions are in `src/adapters/supabase/`. |
-| `api/` | Vercel functions that need server-only keys. `delete-account.ts` deletes a member's login. |
+| `api/` | Vercel functions that need server-only keys: `checkout.ts`, `portal.ts`, `one-off.ts` (Stripe), `stripe-webhook.ts` (the only code that changes a plan), `delete-account.ts`. Shared code in `api/_lib/`. |
 | `supabase/migrations/` | The database schema, tables and row-level security. |
 | `src/demo/` | The fake data (`seed.ts`, every record marked `isDemo`) and the in-memory store. Delete before launch. |
 | `src/i18n/` | i18next setup, browser-language detection, and `locales/en.ts` + `locales/es.ts`. **Every visible word lives here.** `es.ts` is typed against `en.ts`, so a missing Spanish key fails the build. |

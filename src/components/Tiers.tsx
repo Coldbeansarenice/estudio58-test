@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, db, demoWebhook, payments } from '../adapters';
 import { activeTier, coachingFull, coachingPlacesUsed } from '../lib/access';
@@ -12,7 +12,7 @@ import { Modal, Tricolour, useToast } from './ui';
 export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
   const { t } = useTranslation();
   const lang = useLang();
-  const { navigate } = useRouter();
+  const { navigate, query } = useRouter();
   const toast = useToast();
   const me = auth.useSession();
   const data = db.useData();
@@ -32,6 +32,31 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
 
   const tierName = (id: TierId) => t(`tiers.${id}.name`);
 
+  // Back from Stripe Checkout. Access opens only when the webhook has confirmed the payment,
+  // so keep re-reading the member's plan for up to a minute, then go to the dashboard.
+  const checkout = query.get('checkout');
+  const [waiting, setWaiting] = useState(checkout === 'success');
+  const waitStarted = useRef(Date.now());
+  useEffect(() => {
+    if (checkout === 'cancelled') toast(t('membership.cancelled'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkout]);
+  useEffect(() => {
+    if (!waiting) return;
+    if (current) {
+      setWaiting(false);
+      toast(t('membership.welcome', { tier: tierName(current) }));
+      navigate(lp(lang, '/dashboard'), { replace: true });
+      return;
+    }
+    const id = window.setTimeout(() => {
+      if (Date.now() - waitStarted.current > 60_000) { setWaiting(false); toast(t('membership.slow')); return; }
+      void db.reload();
+    }, 2000);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, current, me]);
+
   const choose = (id: TierId) => {
     if (!me) { navigate(lp(lang, `/signup?tier=${id}`)); return; }
     if (current) { navigate(lp(lang, '/account#subscription')); return; }
@@ -41,7 +66,8 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
 
   const toPayment = async () => {
     if (!confirm || !me) return;
-    const res = await payments.startCheckout(me.id, confirm);
+    let res;
+    try { res = await payments.startCheckout(me.id, confirm); } catch { setConfirm(null); toast(t('auth.errors.generic')); return; }
     setConfirm(null);
     if (res.kind === 'refused') { toast(t(`membership.refused.${res.reason}`)); return; }
     if (res.kind === 'redirect') { window.location.href = res.url; return; }
@@ -73,6 +99,12 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
 
   return (
     <>
+      {waiting && (
+        <p className="card mb-4 flex items-center gap-3 border-gold/50 p-4" role="status">
+          <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-gold" aria-hidden="true" />
+          {t('membership.activating')}
+        </p>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         {TIERS.map((id, i) => {
           const isCurrent = current === id && me?.role !== 'admin';

@@ -87,6 +87,9 @@ const en = {
     demoTitle: 'Demo checkout',
     demoBody: "Stripe isn't connected yet, so no card is asked for and nothing is charged. On the real site you'll pay on Stripe's secure page, and your access unlocks only when Stripe confirms the payment to our server.",
     simulate: 'Simulate confirmed payment',
+    activating: 'Payment received. Unlocking your membership… this usually takes a few seconds.',
+    slow: 'Your payment is still being confirmed. Refresh this page in a minute. If your plan still isn\'t active, contact us.',
+    cancelled: 'Payment cancelled. Nothing was charged.',
     serverOnly: "Payments aren't connected yet. Your account is real, but until Stripe is connected a plan can only be switched on from the server.",
     welcome: 'Welcome to {{tier}}. Your library is open.',
     refused: {
@@ -191,6 +194,8 @@ const en = {
     public: 'Public', publicDesc: 'Shared with members after Jean approves it.',
     send: 'Send request', sent: "Sent. You'll get an email and a notice here when Jean replies.",
     errors: { limitReached: "You've reached this month's limit.", notAllowed: 'Your plan does not include this.', failed: "Your request wasn't sent. Please try again." },
+    paidPending: 'Payment received. Your question will appear under My requests in a moment.',
+    paidArrived: 'Payment received. Your question is in My requests and Jean will reply within 72 hours.',
     status: { new: 'New', in_progress: 'In progress', answered: 'Answered', declined: 'Declined' },
     emptyMine: "You haven't sent anything yet.", emptyPublic: 'No public answers in English yet.',
     jeanReplied: 'Jean replied', watchLesson: 'Watch the lesson', openVideoReply: 'Open video reply',

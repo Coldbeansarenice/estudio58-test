@@ -226,7 +226,7 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
 
 ## 17. Status
 
-- Phase 0: in progress (v2 of this brief, 26 Nov 2026). GitHub repo: Coldbeansarenice/estudio58-test. Phase 3 was merged into main (pull request #1, 28 Nov 2026). Phase 4 is on the branch `phase-4-admin`.
+- Phase 0: in progress (v2 of this brief, 26 Nov 2026). GitHub repo: Coldbeansarenice/estudio58-test. Phase 3 was merged into main (pull request #1, 28 Nov 2026). Phase 4 was merged (pull request #2, 28 Nov 2026). Phase 5 is on the branch `phase-5-stripe`.
 - **Phase 1: built (26 Nov 2026).** Clickable demo with fake in-memory data, every page in EN/ES (i18next, browser detection, English default), Gold lead design, mobile-first, installable PWA. Each outside service sits behind its own adapter in `src/adapters/` (all in demo mode). See README.md for how to run it and the demo accounts.
   - Checked: TypeScript, every translation key present in both languages, every page crawled in both languages for each demo account, phone and laptop layouts, language redirect, deep links, PWA manifest and service worker.
   - Not yet checked: a real `npm install && npm run build` (the build machine used for Phase 1 had no package access). Do this first in Phase 2.
@@ -246,7 +246,7 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
   - Content: the database starts with no videos or courses, and an empty FAQ (the draft FAQ was demo data only). Add them in /admin. The achievements text in `site_settings` was shortened slightly in the migration (e.g. "Polaris Champion and veteran"). Check it in /admin → Site settings.
 - Stripe account: set up and verified by the owner. Use test mode only.
 - Domain estudio58bjj.com: purchased on Cloudflare.
-- **Phase 4: built (28 Nov 2026), on branch `phase-4-admin`, to test on its preview link.** Admin for videos and courses.
+- **Phase 4: done and live (merged 28 Nov 2026).** Admin for videos and courses. Tested by the owner on the preview: thumbnail and cover uploads.
   - Thumbnails and course covers upload from /admin into Supabase Storage (bucket `media`: public to view, admin-only upload, JPG/PNG/WebP up to 5 MB; `supabase/migrations/20261128_media_storage.sql`, already applied). Paths are saved in `videos.thumbnail_path` and `courses.cover_path`; without an image, the drawn placeholder (labelled "Demo") stays.
   - Video length is read from the chosen video file in the browser. The file itself is still not uploaded until Mux (Phase 6).
   - Changing language in My account also updates the language Supabase uses for that member's emails.
@@ -254,4 +254,15 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
   - Still open: the site images in /admin → Site settings (logo, hero, portrait) are not stored yet (Phase 8).
 - **Emails in Spanish:** Supabase only allows editing its email templates once custom SMTP is set up. Decision (owner, 28 Nov 2026): do this with Resend in Phase 7, then make the "Confirm sign up" and "Reset password" templates bilingual using `{{ if eq .Data.lang "es" }}`. Supabase's built-in sender also allows only a few emails an hour, so this must be done before launch.
 - Note: a Cloudflare "Workers Builds" check on GitHub fails on every commit. It is not used for hosting (Vercel is), so it can be disconnected in Cloudflare.
-- Next: test Phase 4 on its preview link and merge it. Then Phase 5: Stripe (test mode).
+- **Phase 5: built (29 Nov 2026), on branch `phase-5-stripe`. Stripe in TEST mode only.**
+  - **How it works:** `api/checkout.ts` (monthly plan), `api/portal.ts` (Stripe customer portal), `api/one-off.ts` (€18.99 question for Academy members) and `api/stripe-webhook.ts`, the ONLY code that writes `subscriptions` (it re-reads the subscription from Stripe on every event, so events arriving out of order can't leave a wrong status). The site switches to Stripe when `VITE_STRIPE_PUBLISHABLE_KEY` is set (and Supabase is on).
+  - **Plans and prices are created in Stripe automatically** on first use, from the prices in /admin (lookup keys `e58_academy_monthly`, `e58_review_monthly`, `e58_coaching_monthly`, `e58_question_one_off`; EUR, VAT included). When a price changes in /admin, a new Stripe price replaces it for new purchases; existing members keep the price they joined at.
+  - **Status mapping:** active/trialing → access; past_due → access during Stripe's retries; unpaid/paused → access paused; canceled → no plan. Cancelling keeps access until the period end. Downgrades made in the portal wait for renewal (shown as the pending plan).
+  - **Coaching places:** checkout is refused when full. **[OPEN]** Stripe's portal can't check the 10-place limit, so a member could upgrade to Coaching from the portal even when full. Options: leave Coaching out of the portal's plan switching, or accept it at this size.
+  - **One-off questions:** the question waits in `pending_questions` (server-only table, `supabase/migrations/20261129_pending_questions.sql`, applied) and becomes a request only after payment.
+  - **Delete account** now cancels the Stripe subscription first.
+  - **Stripe Tax:** off unless `STRIPE_TAX=on`. **[OPEN, accountant]** before turning it on.
+  - **The Stripe connection available to Claude is a LIVE account named "Instagram", not a test one, so nothing was created through it.** Everything runs from the site with the test keys.
+  - **Owner steps (Stripe dashboard, in test mode / sandbox):** (1) Developers → API keys: put `pk_test_...` in Vercel as `VITE_STRIPE_PUBLISHABLE_KEY` (all environments) and `sk_test_...` as `STRIPE_SECRET_KEY` (secret; Production and Preview). (2) Developers → Webhooks → Add endpoint `https://estudio58-test.vercel.app/api/stripe-webhook` with the events listed at the top of `api/stripe-webhook.ts`; put its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`. (3) After the first test purchase (which creates the products), Settings → Billing → Customer portal: allow cancel at period end, plan switching between the three plans, upgrades charged immediately (prorated), downgrades at the end of the period; then save.
+  - Test card: 4242 4242 4242 4242, any future date, any CVC. Failing card: 4000 0000 0000 0341.
+- Next: set the Stripe test keys and webhook, merge Phase 5, test a purchase, the portal and a one-off question on the live site (test mode). Then Phase 6: Mux video.

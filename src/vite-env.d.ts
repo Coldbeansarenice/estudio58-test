@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   /** Supabase publishable key (sb_publishable_...). Public by design: row-level security protects the data. */
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  /** Stripe publishable key (pk_test_... until the owner approves going live). Set = real payments (needs Supabase). */
+  readonly VITE_STRIPE_PUBLISHABLE_KEY?: string;
 }

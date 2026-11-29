@@ -90,6 +90,9 @@ const es: Resource = {
     demoTitle: 'Pago de demostración',
     demoBody: 'Stripe aún no está conectado, así que no se pide tarjeta ni se cobra nada. En la web real pagarás en la página segura de Stripe, y el acceso se abre solo cuando Stripe confirma el pago a nuestro servidor.',
     simulate: 'Simular pago confirmado',
+    activating: 'Pago recibido. Activando tu membresía… suele tardar unos segundos.',
+    slow: 'Tu pago aún se está confirmando. Recarga esta página en un minuto. Si tu plan sigue sin activarse, contáctanos.',
+    cancelled: 'Pago cancelado. No se ha cobrado nada.',
     serverOnly: 'Los pagos aún no están conectados. Tu cuenta es real, pero hasta que se conecte Stripe un plan solo se puede activar desde el servidor.',
     welcome: 'Te damos la bienvenida a {{tier}}. Tu biblioteca está abierta.',
     refused: {
@@ -194,6 +197,8 @@ const es: Resource = {
     public: 'Pública', publicDesc: 'Se comparte con los miembros cuando Jean la aprueba.',
     send: 'Enviar solicitud', sent: 'Enviada. Recibirás un correo y un aviso aquí cuando Jean responda.',
     errors: { limitReached: 'Llegaste al límite de este mes.', notAllowed: 'Tu plan no incluye esto.', failed: 'Tu solicitud no se envió. Inténtalo de nuevo.' },
+    paidPending: 'Pago recibido. Tu pregunta aparecerá en Mis solicitudes en un momento.',
+    paidArrived: 'Pago recibido. Tu pregunta está en Mis solicitudes y Jean te responderá en menos de 72 horas.',
     status: { new: 'Nueva', in_progress: 'En curso', answered: 'Respondida', declined: 'Rechazada' },
     emptyMine: 'Aún no has enviado nada.', emptyPublic: 'Aún no hay respuestas públicas en español.',
     jeanReplied: 'Jean respondió', watchLesson: 'Ver la lección', openVideoReply: 'Abrir respuesta en vídeo',

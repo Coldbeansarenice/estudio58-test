@@ -1,0 +1,50 @@
+// POST /api/one-off  { lang, privacy, subject, body, videoId? }  →  { url } of a Stripe Checkout page (€18.99 once).
+// For Academy members, whose plan has no Ask JLM questions included. The question waits in
+// pending_questions; the Stripe webhook creates the real request only after the payment succeeds.
+import {
+  admin, asLang, customerFor, hasPaidAccess, json, originOf, priceFor, stripe, stripeConfigured, subscriptionOf, userFrom,
+} from './_lib/server';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function POST(request: Request): Promise<Response> {
+  if (!stripeConfigured()) return json(503, { error: 'not_configured' });
+  const user = await userFrom(request);
+  if (!user) return json(401, { error: 'notSignedIn' });
+
+  const b = (await request.json().catch(() => ({}))) as { lang?: string; privacy?: string; subject?: string; body?: string; videoId?: string };
+  const subject = (b.subject ?? '').trim();
+  const text = (b.body ?? '').trim();
+  if (!subject || subject.length > 200 || !text || text.length > 5000) return json(400, { error: 'bad_request' });
+  const lang = asLang(b.lang);
+
+  const sub = await subscriptionOf(user.id);
+  if (!hasPaidAccess(sub) || sub!.tier !== 'academy') return json(409, { error: 'notAllowed' });
+
+  const { data: pending, error } = await admin().from('pending_questions').insert({
+    user_id: user.id, lang, privacy: b.privacy === 'public' ? 'public' : 'private', subject, body: text,
+    video_id: b.videoId && UUID.test(b.videoId) ? b.videoId : null,
+  }).select('id').single();
+  if (error || !pending) { console.error('[one-off] pending', error); return json(500, { error: 'failed' }); }
+
+  try {
+    const origin = originOf(request);
+    const session = await stripe().checkout.sessions.create({
+      mode: 'payment',
+      customer: await customerFor(user, sub),
+      client_reference_id: user.id,
+      line_items: [{ price: await priceFor('question'), quantity: 1 }],
+      metadata: { pending_question_id: pending.id as string, user_id: user.id },
+      payment_intent_data: { metadata: { pending_question_id: pending.id as string, user_id: user.id } },
+      locale: lang,
+      success_url: `${origin}/${lang}/ask?tab=mine&paid=1`,
+      cancel_url: `${origin}/${lang}/ask`,
+    });
+    await admin().from('pending_questions').update({ stripe_session_id: session.id }).eq('id', pending.id);
+    return json(200, { url: session.url });
+  } catch (e) {
+    console.error('[one-off]', e);
+    await admin().from('pending_questions').delete().eq('id', pending.id);
+    return json(500, { error: 'failed' });
+  }
+}

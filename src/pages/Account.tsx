@@ -89,7 +89,8 @@ export function AccountPage({ me }: { me: Member }) {
   };
 
   const openPortal = async () => {
-    const r = await payments.openPortal(me.id);
+    let r;
+    try { r = await payments.openPortal(me.id); } catch { toast(t('auth.errors.generic')); return; }
     if (r.kind === 'redirect') window.location.href = r.url; else setPortal(true);
   };
 
