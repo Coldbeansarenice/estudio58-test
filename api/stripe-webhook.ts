@@ -6,7 +6,7 @@
 //   checkout.session.completed, customer.subscription.created, customer.subscription.updated,
 //   customer.subscription.deleted, invoice.payment_failed, invoice.paid
 import type Stripe from 'stripe';
-import { admin, json, stripe, tierOfPrice, webhookSecret, type Tier } from './_lib/server';
+import { admin, json, stripe, tierOfPrice, webhookSecret, type Tier } from './_lib/server.js';
 
 type OurStatus = 'none' | 'active' | 'past_due' | 'paused' | 'canceled';
 const STATUS: Record<Stripe.Subscription.Status, OurStatus> = {

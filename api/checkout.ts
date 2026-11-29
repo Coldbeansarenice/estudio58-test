@@ -3,7 +3,7 @@
 import {
   TIERS, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
   stripe, stripeConfigured, subscriptionOf, taxOn, userFrom, type Tier,
-} from './_lib/server';
+} from './_lib/server.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!stripeConfigured()) return json(503, { error: 'not_configured' });

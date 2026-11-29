@@ -3,7 +3,7 @@
 // with "on delete cascade", so profile, progress, bookmarks, requests and notices go too.
 // First cancels their Stripe subscription (if any), so nobody keeps paying for a deleted account.
 // Needs SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) and, once payments are on, STRIPE_SECRET_KEY.
-import { admin, json, stripe, stripeConfigured, subscriptionOf, userFrom } from './_lib/server';
+import { admin, json, stripe, stripeConfigured, subscriptionOf, userFrom } from './_lib/server.js';
 
 export async function POST(request: Request): Promise<Response> {
   let user;

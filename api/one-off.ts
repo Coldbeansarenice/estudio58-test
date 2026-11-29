@@ -3,7 +3,7 @@
 // pending_questions; the Stripe webhook creates the real request only after the payment succeeds.
 import {
   admin, asLang, customerFor, hasPaidAccess, json, originOf, priceFor, stripe, stripeConfigured, subscriptionOf, userFrom,
-} from './_lib/server';
+} from './_lib/server.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

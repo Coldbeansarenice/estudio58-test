@@ -1,6 +1,6 @@
 // POST /api/portal  { lang }  →  { url } of Stripe's customer portal (change plan, cancel, update card, invoices).
 // Needs the portal switched on once in Stripe: Settings → Billing → Customer portal (see HANDOFF.md).
-import { asLang, json, originOf, stripe, stripeConfigured, subscriptionOf, userFrom } from './_lib/server';
+import { asLang, json, originOf, stripe, stripeConfigured, subscriptionOf, userFrom } from './_lib/server.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!stripeConfigured()) return json(503, { error: 'not_configured' });
