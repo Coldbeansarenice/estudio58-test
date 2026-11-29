@@ -286,6 +286,8 @@ const es: Resource = {
       announcement: 'Anuncio', announcementNote: 'Se muestra arriba en el inicio de los miembros. Déjalo vacío si no hay ninguno.',
       categories: 'Posiciones (categorías de la biblioteca)', addCategory: 'Añadir posición',
       en: 'Inglés', es: 'Español', savedNote: 'Guardado.',
+      savedSynced: 'Guardado. Stripe ya usa estos precios para los nuevos miembros; los actuales mantienen el suyo.',
+      syncFailed: 'Guardado, pero no se pudo actualizar Stripe. Vuelve a guardar en un minuto.',
     },
   },
   legal: {

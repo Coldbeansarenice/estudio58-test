@@ -283,6 +283,8 @@ const en = {
       announcement: 'Announcement', announcementNote: 'Shown at the top of members’ home. Leave empty for none.',
       categories: 'Positions (library categories)', addCategory: 'Add position',
       en: 'English', es: 'Spanish', savedNote: 'Saved.',
+      savedSynced: 'Saved. Stripe now uses these prices for new members; existing members keep theirs.',
+      syncFailed: 'Saved, but Stripe could not be updated. Try saving again in a minute.',
     },
   },
   legal: {

@@ -27,6 +27,8 @@ export interface PaymentsAdapter {
   /** Stripe customer portal. In demo mode the app shows its own stand-in. */
   openPortal(memberId: string): Promise<{ kind: 'demo' } | { kind: 'redirect'; url: string }>;
   joinWaitlist(memberId: string): Promise<void>;
+  /** Admin: make Stripe's prices match Site settings (creates the plans that don't exist yet). */
+  syncPrices(): Promise<'synced' | 'demo'>;
 }
 
 const monthFromNow = () => new Date(Date.now() + 30 * 86400000).toISOString();
@@ -91,6 +93,7 @@ const demoPayments: PaymentsAdapter = {
   async payOneOffQuestion() { return { kind: 'demo' }; },
   async openPortal() { return { kind: 'demo' }; },
   async joinWaitlist(memberId) { await db.joinWaitlist(memberId); },
+  async syncPrices() { return 'demo'; },
 };
 
 // ---------- Stripe (server functions in /api) ----------
@@ -138,6 +141,12 @@ const stripePayments: PaymentsAdapter = {
     return { kind: 'redirect', url: r.data.url };
   },
   async joinWaitlist(memberId) { await db.joinWaitlist(memberId); },
+  async syncPrices() {
+    const { data } = await supabase!.auth.getSession();
+    const res = await fetch('/api/sync-prices', { method: 'POST', headers: { Authorization: `Bearer ${data.session?.access_token ?? ''}` } });
+    if (!res.ok) throw new Error(`sync-prices: ${res.status}`);
+    return 'synced';
+  },
 };
 
 export const payments: PaymentsAdapter = supabase && stripeKey ? stripePayments : demoPayments;

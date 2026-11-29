@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { db } from '../../adapters';
+import { db, payments } from '../../adapters';
 import { newId } from '../../demo/store';
 import { coachingPlacesUsed } from '../../lib/access';
 import { Icon } from '../../components/Icon';
@@ -50,7 +50,13 @@ export function AdminSettings() {
     const prices = { ...s.prices, ...Object.fromEntries(Object.entries(priceText).map(([k, v]) => [k, toCents(v)])) } as SiteSettings['prices'];
     await db.saveSettings({ ...s, prices, coachingPlaces: Math.max(0, Math.floor(s.coachingPlaces)), achievements: s.achievements.filter((a) => a.en.trim() || a.es.trim()) });
     await db.saveCategories(cats.filter((c) => c.name.en.trim() || c.name.es.trim()));
-    toast(t('admin.settings.savedNote'));
+    // Prices are "synced with Stripe" (HANDOFF.md section 10): new members are charged the saved prices.
+    try {
+      const r = await payments.syncPrices();
+      toast(r === 'synced' ? t('admin.settings.savedSynced') : t('admin.settings.savedNote'));
+    } catch {
+      toast(t('admin.settings.syncFailed'));
+    }
   };
   const fileName = (key: 'logoName' | 'heroImageName' | 'portraitName', label: string) => (
     <Field label={label} hint={s[key] ? t('admin.videos.chosen', { name: s[key] }) : undefined}>
