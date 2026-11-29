@@ -108,7 +108,9 @@ async function callApi(path: string, body: Record<string, unknown>): Promise<{ s
     body: JSON.stringify({ lang: pageLang(), ...body }),
   });
   const out = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (res.status >= 500 || (res.status === 200 && !out.url)) throw new Error(`${path}: ${res.status} ${out.error ?? ''}`);
+  // 401 while we sent a valid login means the server couldn't check it (a server setting): show
+  // "Something went wrong", not "create an account".
+  if (res.status >= 500 || res.status === 401 || (res.status === 200 && !out.url)) throw new Error(`${path}: ${res.status} ${out.error ?? ''}`);
   return { status: res.status, data: out };
 }
 

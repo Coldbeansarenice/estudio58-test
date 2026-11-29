@@ -43,6 +43,7 @@ export async function userFrom(request: Request): Promise<User | null> {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) return null;
   const { data, error } = await admin().auth.getUser(token);
+  if (error) console.error('[auth] could not check the login:', error.name, error.status ?? '', error.message);
   return error ? null : data.user;
 }
 
