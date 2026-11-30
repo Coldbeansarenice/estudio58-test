@@ -201,7 +201,7 @@ export const seedNotices: Notice[] = [
 export const seedWaitlist: WaitlistEntry[] = [];
 
 export const seedSettings: SiteSettings = {
-  prices: { academy: 1299, review: 3699, coaching: 7399, oneOffQuestion: 1899 },
+  prices: { academy: 1000, review: 3500, coaching: 7000, oneOffQuestion: 1799 },
   limits: {
     academy: { questionsPerMonth: 0, reviewsPerMonth: 0, callsPerWeek: 0 },
     review: { questionsPerMonth: 2, reviewsPerMonth: 2, callsPerWeek: 0 },

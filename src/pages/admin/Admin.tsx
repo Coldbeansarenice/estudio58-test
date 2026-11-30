@@ -40,7 +40,7 @@ function Overview() {
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t('admin.overview.active')} value={active.length} note={byTier.map(([id, n]) => `${t(`tiers.${id}.name`)} ${n}`).join(' · ')} />
-        <Stat label={t('admin.overview.mrr')} value={money(mrr, lang)} note={t('admin.overview.mrrNote')} />
+        <Stat label={t('admin.overview.mrr')} value={money(mrr, lang)} />
         <Stat label={t('admin.overview.waiting')} value={waiting} />
         <Stat label={t('admin.overview.places')} value={`${used} / ${s.coachingPlaces}`} />
         <Stat label={t('admin.overview.published')} value={data.videos.filter((v) => v.status === 'published').length} />

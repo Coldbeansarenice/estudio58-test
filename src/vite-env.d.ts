@@ -9,4 +9,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   /** Stripe publishable key (pk_test_... until the owner approves going live). Set = real payments (needs Supabase). */
   readonly VITE_STRIPE_PUBLISHABLE_KEY?: string;
+  /** "mux" = real video uploads and signed playback (Phase 6, needs Supabase). Unset = demo player. */
+  readonly VITE_VIDEO_PROVIDER?: 'mux';
 }

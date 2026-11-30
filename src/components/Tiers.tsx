@@ -118,7 +118,6 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
                 <span className="font-display text-[44px] font-bold leading-none tabular-nums">{money(s.prices[id], lang)}</span>
                 <span className="text-sm text-muted">{t('common.perMonth')}</span>
               </p>
-              <p className="text-xs text-muted">{t('common.vatIncluded')}</p>
               <ul className="mt-5 flex-1 space-y-2.5 text-[15px]">
                 {features(id).map((f) => (
                   <li key={f} className="flex gap-2.5"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-gold" />{f}</li>
@@ -167,7 +166,7 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
             <p className="text-sm text-muted">{t('membership.demoBody')}</p>
             <div className="rounded-[4px] border border-line bg-surface-2 p-4">
               <p className="font-display text-xl font-bold uppercase">{tierName(demoCheckout)}</p>
-              <p className="tabular-nums">{money(s.prices[demoCheckout], lang)} {t('common.perMonth')} · {t('common.vatIncluded')}</p>
+              <p className="tabular-nums">{money(s.prices[demoCheckout], lang)} {t('common.perMonth')}</p>
             </div>
             {db.mode === 'demo'
               ? <button className="btn-gold w-full" onClick={simulateWebhook}>{t('membership.simulate')}</button>

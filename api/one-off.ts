@@ -1,4 +1,4 @@
-// POST /api/one-off  { lang, privacy, subject, body, videoId? }  →  { url } of a Stripe Checkout page (€18.99 once).
+// POST /api/one-off  { lang, privacy, subject, body, videoId? }  →  { url } of a Stripe Checkout page (€17.99 once).
 // For Academy members, whose plan has no Ask JLM questions included. The question waits in
 // pending_questions; the Stripe webhook creates the real request only after the payment succeeds.
 import {

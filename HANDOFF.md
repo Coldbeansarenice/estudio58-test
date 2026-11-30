@@ -35,14 +35,14 @@ It must feel like a premium international sports education brand, not a martial 
 
 ## 5. Membership tiers (EUR, monthly, Stripe Billing)
 
-Prices shown to customers include VAT (EU law requires consumer prices to include VAT). They are set so the owner keeps at least his target price after Irish VAT (23%).
+Prices are the total the customer pays. No VAT is added: Jean is not VAT-registered (owner decision, 30 Nov 2026).
 
-| Tier | Owner's target (excl. VAT) | Price shown (incl. VAT) | Includes |
-|---|---|---|---|
-| 1. **Academy / Academia** | €10 / month | **€12.99 / month** | Full video library and all courses, in both languages. No Ask JLM questions included. |
-| 2. **Review / Análisis** | €30 / month | **€36.99 / month** | Academy + **2 footage reviews a month** + **2 Ask JLM questions a month** |
-| 3. **Coaching / Entrenamiento** | €60 / month | **€73.99 / month** | Academy and Review + **5 footage reviews a month** + **5 Ask JLM questions a month** + online coaching: **1 call a week**, at a pre-arranged time, **max 45 minutes**, on any video-call app |
-| One-off question (Academy members) | €15 | **€18.99** each | One Ask JLM technique question, paid by card at the time of asking |
+| Tier | Price | Includes |
+|---|---|---|
+| 1. **Academy / Academia** | **€10 / month** | Full video library and all courses, in both languages. No Ask JLM questions included. |
+| 2. **Review / Análisis** | **€35 / month** | Academy + **2 footage reviews a month** + **2 Ask JLM questions a month** |
+| 3. **Coaching / Entrenamiento** | **€70 / month** | Academy and Review + **5 footage reviews a month** + **5 Ask JLM questions a month** + online coaching: **1 call a week**, at a pre-arranged time, **max 45 minutes**, on any video-call app |
+| One-off question (Academy members) | **€17.99** each | One Ask JLM technique question, paid by card at the time of asking |
 
 Prices are approved by the owner (26 Nov 2026) and can be edited in /admin.
 
@@ -65,7 +65,7 @@ Rules:
 - Changing language never needs a new subscription.
 - Prices and question limits are editable in /admin and treated as provisional until the owner approves them.
 - No annual plan at launch (it may come later with discounts).
-- VAT: Jean is based in Ireland. Prices are VAT-inclusive, and Stripe Tax works out the VAT in each sale. Under €10,000 a year of cross-border EU digital sales, Irish VAT (23%) applies; above it, the buyer's country rate applies. **[OPEN, accountant]** Confirm: (a) whether VAT registration is needed yet; (b) how live coaching calls and personal footage reviews are treated, since services with real human work may follow different VAT rules from automatic video access; (c) rules for buyers outside the EU (Latin America, US).
+- VAT: none (owner decision, 30 Nov 2026). Jean is based in Ireland and not VAT-registered, so the site never mentions VAT and Stripe adds none. Irish registration is needed once turnover passes the threshold for services (€42,500 a **year** in 2025; check the current figure). **[OPEN, accountant]** Confirm this, and whether EU OSS rules for digital sales to other EU countries change it.
 - Live coaching calls happen **outside the site** in version 1. The site handles scheduling requests only.
 
 ## 6. Languages
@@ -97,12 +97,12 @@ Members-only. The form has one **request type** selector:
 
 | Type | Who can send | Limit |
 |---|---|---|
-| Technique question | Review, Coaching; Academy pays €18.99 per question | 2 a month (Review), 5 a month (Coaching) |
+| Technique question | Review, Coaching; Academy pays €17.99 per question | 2 a month (Review), 5 a month (Coaching) |
 | Footage review | Review, Coaching | 2 a month (Review), 5 a month (Coaching) |
 | Online coaching call scheduling | Coaching tier | 1 call a week, max 45 minutes |
 | Private lesson / seminar enquiry | All members | No limit; price agreed and paid outside the site |
 
-- When a member reaches their monthly limit, the form shows how many they have left and when it resets. Tier 1 members see the one-off €18.99 option instead.
+- When a member reaches their monthly limit, the form shows how many they have left and when it resets. Tier 1 members see the one-off €17.99 option instead.
 
 Rules:
 
@@ -181,7 +181,7 @@ Merch, a native app, live streaming, public social feeds, comments or likes on v
 | Code | GitHub |
 | Hosting | Vercel |
 | Database and logins | Supabase (Postgres, Auth, row-level security) |
-| Payments | Stripe Billing: 3 prices, Checkout, customer portal, Stripe Tax, webhooks |
+| Payments | Stripe Billing: 3 prices, Checkout, customer portal, webhooks |
 | Video | **Mux** (proposed; see the cost note in section 16), behind an adapter so Bunny Stream can be swapped in |
 | Emails | Resend |
 | Domain | **estudio58bjj.com**, bought on Cloudflare (registered for 2 years) |
@@ -210,7 +210,7 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
 | 26 Nov–30 Nov | Phase 0: finish this brief and answer the open items. Create the GitHub repo. |
 | 1–7 Dec | Phase 1: clickable fake with demo data, all pages in EN/ES, Gold lead design. Phase 2: online on Vercel. |
 | 8–14 Dec | Phase 3: Supabase database and logins. Phase 4: admin (videos, courses). |
-| 15–21 Dec | Phase 5: Stripe, 3 tiers, test mode, customer portal, Stripe Tax. |
+| 15–21 Dec | Phase 5: Stripe, 3 tiers, test mode, customer portal. |
 | 22 Dec–4 Jan | Holiday buffer. **Record the first ~2 hours (EN + ES).** Owner writes bio and FAQ answers. |
 | 5–9 Jan | Phase 6: Mux video, upload the first batch. Phase 7: Ask JLM and emails. |
 | 10–14 Jan | Phase 8: homepage polish and real content. Phase 9: connect the domain, legal pages. Phase 10: QA test pass, fix issues. |
@@ -221,7 +221,7 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
 - Video (Mux): storage about $0.003 per minute per month at 1080p, so 2 hours stored costs well under $1. Mux includes 100,000 free delivery minutes a month plus a $20 monthly usage credit on pay-as-you-go, which covers roughly 300+ members watching several hours a month. Bunny Stream would cost about the same or slightly more at this size (pay per GB, about $0.01 per GB delivered).
 - Supabase: free, then about $25 a month once real members exist (needed for backups).
 - Vercel, Resend: free tiers at launch.
-- Stripe: about 1.5% + €0.25 per EU card payment, plus Stripe Tax and Billing fees.
+- Stripe: about 1.5% + €0.25 per EU card payment, plus Billing fees.
 - Domain: paid for 2 years.
 
 ## 17. Status
@@ -241,7 +241,7 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
   - **Owner steps in the Supabase dashboard:** Authentication → Sign In / Providers → Email: keep "Confirm email" on. Authentication → URL Configuration: set the Site URL to the live address, and add the redirect URLs `https://estudio58bjj.com/**`, the Vercel preview address with `/**`, and `http://localhost:5173/**`. Without these, confirmation and reset links won't come back to the site. Make Jean an admin from the SQL editor (server only): `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<Jean's email>';`
   - **To test member pages before Stripe:** a test account only gets access once its `subscriptions` row says so. Set it in the SQL editor, e.g. `update public.subscriptions set tier = 'review', status = 'active' where user_id = '<id>';`. Undo it before launch.
   - Checked: Vercel build (TypeScript included), and on the live database sign-up, email confirmation, log in, log out, password reset, profile save and the admin role. Not yet tested: Ask JLM limits, progress and bookmarks (no videos yet), delete account.
-  - Still demo, on purpose: payments (Phase 5; one-off €18.99 questions are refused until the webhook can create them), video playback and uploads (Phase 6), and emails from the site such as Ask JLM and waitlist emails (Phase 7). Supabase sends the confirmation and reset emails itself. Its templates are English by default. **[OPEN]** Translate them in Authentication → Emails (the member's language is saved as `lang` in their sign-up data).
+  - Still demo, on purpose: payments (Phase 5; one-off €17.99 questions are refused until the webhook can create them), video playback and uploads (Phase 6), and emails from the site such as Ask JLM and waitlist emails (Phase 7). Supabase sends the confirmation and reset emails itself. Its templates are English by default. **[OPEN]** Translate them in Authentication → Emails (the member's language is saved as `lang` in their sign-up data).
   - **Tested on the Vercel preview (28 Nov 2026):** sign-up, email confirmation, profile save, and the admin role for Jean's account (set in `user_roles`). Fixed after testing: the phone menu was see-through, the admin couldn't find Log out on a phone (there is now an account icon in the top bar and a Log out button on the Admin page), and the admin area is English only. Vercel: the `VITE_SUPABASE_*` settings must be on Preview as well as Production. `SUPABASE_SECRET_KEY` is still Production only, so add it to Preview before testing account deletion.
   - Content: the database starts with no videos or courses, and an empty FAQ (the draft FAQ was demo data only). Add them in /admin. The achievements text in `site_settings` was shortened slightly in the migration (e.g. "Polaris Champion and veteran"). Check it in /admin → Site settings.
 - Stripe account: set up and verified by the owner. Use test mode only.
@@ -255,13 +255,13 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
 - **Emails in Spanish:** Supabase only allows editing its email templates once custom SMTP is set up. Decision (owner, 28 Nov 2026): do this with Resend in Phase 7, then make the "Confirm sign up" and "Reset password" templates bilingual using `{{ if eq .Data.lang "es" }}`. Supabase's built-in sender also allows only a few emails an hour, so this must be done before launch.
 - Note: a Cloudflare "Workers Builds" check on GitHub fails on every commit. It is not used for hosting (Vercel is), so it can be disconnected in Cloudflare.
 - **Phase 5: built (29 Nov 2026), on branch `phase-5-stripe`. Stripe in TEST mode only.**
-  - **How it works:** `api/checkout.ts` (monthly plan), `api/portal.ts` (Stripe customer portal), `api/one-off.ts` (€18.99 question for Academy members) and `api/stripe-webhook.ts`, the ONLY code that writes `subscriptions` (it re-reads the subscription from Stripe on every event, so events arriving out of order can't leave a wrong status). The site switches to Stripe when `VITE_STRIPE_PUBLISHABLE_KEY` is set (and Supabase is on).
-  - **Plans and prices are created in Stripe automatically** on first use, from the prices in /admin (lookup keys `e58_academy_monthly`, `e58_review_monthly`, `e58_coaching_monthly`, `e58_question_one_off`; EUR, VAT included). When a price changes in /admin, a new Stripe price replaces it for new purchases; existing members keep the price they joined at.
+  - **How it works:** `api/checkout.ts` (monthly plan), `api/portal.ts` (Stripe customer portal), `api/one-off.ts` (€17.99 question for Academy members) and `api/stripe-webhook.ts`, the ONLY code that writes `subscriptions` (it re-reads the subscription from Stripe on every event, so events arriving out of order can't leave a wrong status). The site switches to Stripe when `VITE_STRIPE_PUBLISHABLE_KEY` is set (and Supabase is on).
+  - **Plans and prices are created in Stripe automatically** on first use, from the prices in /admin (lookup keys `e58_academy_monthly`, `e58_review_monthly`, `e58_coaching_monthly`, `e58_question_one_off`; EUR, the total the customer pays). When a price changes in /admin, a new Stripe price replaces it for new purchases; existing members keep the price they joined at.
   - **Status mapping:** active/trialing → access; past_due → access during Stripe's retries; unpaid/paused → access paused; canceled → no plan. Cancelling keeps access until the period end. Downgrades made in the portal wait for renewal (shown as the pending plan).
   - **Coaching places:** checkout is refused when full. **[OPEN]** Stripe's portal can't check the 10-place limit, so a member could upgrade to Coaching from the portal even when full. Options: leave Coaching out of the portal's plan switching, or accept it at this size.
   - **One-off questions:** the question waits in `pending_questions` (server-only table, `supabase/migrations/20261129_pending_questions.sql`, applied) and becomes a request only after payment.
   - **Delete account** now cancels the Stripe subscription first.
-  - **Stripe Tax:** off unless `STRIPE_TAX=on`. **[OPEN, accountant]** before turning it on.
+  - **Stripe Tax:** removed (not VAT-registered). Add it back only if Jean registers for VAT.
   - **The Stripe connection available to Claude is a LIVE account named "Instagram", not a test one, so nothing was created through it.** Everything runs from the site with the test keys.
   - **Owner steps (Stripe dashboard, in test mode / sandbox):** (1) Developers → API keys: put `pk_test_...` in Vercel as `VITE_STRIPE_PUBLISHABLE_KEY` (all environments) and `sk_test_...` as `STRIPE_SECRET_KEY` (secret; Production and Preview). (2) Developers → Webhooks → Add endpoint `https://estudio58-test.vercel.app/api/stripe-webhook` with the events listed at the top of `api/stripe-webhook.ts`; put its signing secret in Vercel as `STRIPE_WEBHOOK_SECRET`. (3) After the first test purchase (which creates the products), Settings → Billing → Customer portal: allow cancel at period end, plan switching between the three plans, upgrades charged immediately (prorated), downgrades at the end of the period; then save.
   - Test card: 4242 4242 4242 4242, any future date, any CVC. Failing card: 4000 0000 0000 0341.
@@ -270,6 +270,16 @@ Tables (live in Supabase since Phase 3; full schema in `supabase/migrations/2026
   - Saving Admin → Site settings also calls `/api/sync-prices` (admin only), which creates or updates all four Stripe prices from the saved prices.
   - `GET /api/health` reports whether each server key is set, its kind, and whether Supabase and Stripe accept it. It never returns keys or raw error text.
   - **Incident (29 Nov 2026):** the first version of `/api/health` returned a raw error that contained the Supabase secret key, for a few minutes. That key was deleted in Supabase and replaced (new secret key named `vercel`), and the endpoint was fixed the same evening. Rule: never return or log provider error text from server code.
-  - Still to do: Stripe customer portal settings (Settings → Billing → Customer portal), then test Manage subscription, a one-off question with an Academy account, a failed payment (card 4000 0000 0000 0341) and cancelling.
+  - **Customer portal configured (Stripe test mode, 29 Nov 2026):** cancel at the end of the billing period (with the optional reason survey); update card; invoices; members cannot change their email there (the login email lives on the site). Plan switching between **Academy and Review only**. **Decision (owner, 29 Nov 2026): Coaching is bought only from the Membership page**, which enforces the 10-place limit. Upgrades are prorated and charged immediately; downgrades apply at the end of the billing period. Saving Site settings also points the portal at the current prices (`api/sync-prices.ts`).
+  - **Prices (owner decision, 30 Nov 2026):** €10 / €35 / €70 a month, €17.99 for a one-off question. Saved in the database; the owner presses **Save** once in /admin → Site settings so Stripe and the portal switch to them. All VAT wording was removed from the site.
+  - Still to test (needs the owner, test mode): Manage subscription (upgrade Academy → Review, downgrade, cancel), a one-off question with an Academy account, and a failed payment (card 4000 0000 0000 0341).
 - **Intellectual property (owner, 29 Nov 2026):** all content is Jean Maltese's alone; members get a personal licence to watch only; distribution may lead to account closure and legal action. Added as a notice on the library and every video page (EN/ES) and as a section in the Terms of use. **[OPEN, professional]** Check the wording, and confirm that the content, name and logo are owned by Jean personally (not a company) before launch.
-- Next: finish the Phase 5 tests above. Then Phase 6: Mux video.
+- **Phase 6: built (29–30 Nov 2026, overnight), NOT yet connected.** Mux video. Off until `VITE_VIDEO_PROVIDER=mux` is set, so merging it changes nothing for members.
+  - Admin uploads go straight from the browser to Mux (`api/mux-upload.ts`, with upload progress); the file never passes through our server. New videos get their real id up front, so a file can upload before the first save (a draft row is created for it).
+  - `api/mux-webhook.ts` saves the finished video (asset id and signed playback id in `video_assets`) and deletes the previous file when one is replaced. Deleting a video in /admin also deletes its Mux files (`api/mux-delete.ts`).
+  - **Playback:** `api/playback.ts` checks the member's plan (or admin), then signs 4-hour tokens (video, thumbnail, storyboard). Videos use a SIGNED playback policy, so they can't be played from a copied link. The player is Mux Player (speed, full screen, resume from the saved position, progress saved every 5 s, complete at 95%), loaded only when a video plays. Viewer tracking and cookies are off.
+  - Members see "being prepared" or "coming soon" until a language's file is ready; admins see Uploading x% / Processing / Video ready per language.
+  - `/api/health` also reports the Mux settings and whether Mux accepts them.
+  - **Owner steps (Mux dashboard → Settings, then Vercel → Environment Variables, Production):** (1) Access Tokens → Generate new token, permissions **Mux Video: Read and Write** → `MUX_TOKEN_ID` and `MUX_TOKEN_SECRET` (Secret). (2) Signing Keys → Generate new key (Video) → `MUX_SIGNING_KEY_ID` and the base64 private key as `MUX_SIGNING_KEY_PRIVATE` (Secret). (3) Webhooks → Create new webhook, URL `https://estudio58-test.vercel.app/api/mux-webhook` → its signing secret as `MUX_WEBHOOK_SECRET` (Secret). (4) `VITE_VIDEO_PROVIDER` = `mux` (Config, all environments). Redeploy, then open `/api/health` and look for `"muxWorks":"yes"`. Mux bills pay-as-you-go (see section 16); add a card in Mux if it asks.
+  - Not done yet: subtitles (the `subtitles_path` column is ready), and a cancelled editor can leave an empty draft row behind, which can be deleted in /admin.
+- Next: merge Phase 6, add the Mux settings, upload a first test video. Then Phase 7: Ask JLM emails and Resend (also the bilingual Supabase email templates).
