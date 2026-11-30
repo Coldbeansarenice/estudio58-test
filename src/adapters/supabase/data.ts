@@ -37,6 +37,7 @@ interface ProgressRow { user_id: string; video_id: string; position_sec: number;
 interface BookmarkRow { user_id: string; video_id: string; created_at: string }
 interface NoticeRow { id: string; user_id: string; kind: Notice['kind']; request_id: string | null; read: boolean; created_at: string }
 interface WaitlistRow { user_id: string; invited: boolean; created_at: string }
+interface AssetRow { video_id: string; lang: Lang; playback_id: string | null }
 
 /** Defaults until site_settings loads (same values the migration inserts). The FAQ lives in the database. */
 const DEFAULT_SETTINGS: SiteSettings = { ...JSON.parse(JSON.stringify(seedSettings)), faq: [] };
@@ -83,6 +84,19 @@ function toVideo(r: VideoRow): Video {
     id: r.id, categoryId: r.category_id ?? '', level: r.level, type: r.type, status: r.status, featured: r.featured,
     createdAt: r.created_at, thumbHue: hue(r.id), thumbnailName: r.thumbnail_path, versions, isDemo: r.is_demo,
   };
+}
+
+/** Admin view: "ready" (playable) or "processing" (uploaded, not ready yet) per language. */
+function withAssetState(videos: Video[], assets: AssetRow[]): Video[] {
+  if (!assets.length) return videos;
+  return videos.map((v) => {
+    const versions = { ...v.versions };
+    for (const a of assets.filter((x) => x.video_id === v.id)) {
+      const cur = versions[a.lang];
+      if (cur) versions[a.lang] = { ...cur, assetId: a.playback_id ? 'ready' : 'processing' };
+    }
+    return { ...v, versions };
+  });
 }
 
 function toCourse(r: CourseRow): Course {
@@ -152,7 +166,7 @@ async function loadPublic(): Promise<Partial<DemoState>> {
 
 async function loadMember(me: User): Promise<Partial<DemoState>> {
   const sb = supabase!;
-  const [profiles, roles, subs, videos, courses, requests, progress, bookmarks, notices, waitlist] = await Promise.all([
+  const [profiles, roles, subs, videos, courses, requests, progress, bookmarks, notices, waitlist, assets] = await Promise.all([
     sb.from('profiles').select('*'),
     sb.from('user_roles').select('user_id, role'),
     sb.from('subscriptions').select('user_id, tier, status, period_end, cancel_at_period_end, pending_tier'),
@@ -163,6 +177,8 @@ async function loadMember(me: User): Promise<Partial<DemoState>> {
     sb.from('bookmarks').select('*').order('created_at', { ascending: false }),
     sb.from('notifications').select('*').eq('user_id', me.id).order('created_at', { ascending: false }),
     sb.from('waitlist').select('*').order('created_at', { ascending: true }),
+    // Upload state for /admin only (row-level security returns nothing to members; never playback URLs).
+    sb.from('video_assets').select('video_id, lang, playback_id'),
   ]);
   const progressMap: DemoState['progress'] = {};
   for (const p of rows<ProgressRow>('watch_progress', progress)) {
@@ -173,7 +189,7 @@ async function loadMember(me: User): Promise<Partial<DemoState>> {
   for (const b of rows<BookmarkRow>('bookmarks', bookmarks)) (bookmarkMap[b.user_id] ??= []).push(b.video_id);
   return {
     members: toMembers(rows<ProfileRow>('profiles', profiles), rows<RoleRow>('user_roles', roles), rows<SubRow>('subscriptions', subs), me),
-    videos: rows<VideoRow>('videos', videos).map(toVideo),
+    videos: withAssetState(rows<VideoRow>('videos', videos).map(toVideo), rows<AssetRow>('video_assets', assets)),
     courses: rows<CourseRow>('courses', courses).map(toCourse),
     requests: rows<RequestRow>('requests', requests).map(toRequest),
     progress: progressMap,

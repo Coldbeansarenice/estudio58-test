@@ -2,7 +2,7 @@
 // Access is NOT given here: only the Stripe webhook (api/stripe-webhook.ts) unlocks a plan.
 import {
   TIERS, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
-  stripe, stripeConfigured, subscriptionOf, taxOn, userFrom, type Tier,
+  stripe, stripeConfigured, subscriptionOf, userFrom, type Tier,
 } from './_lib/server.js';
 
 export async function POST(request: Request): Promise<Response> {
@@ -36,7 +36,6 @@ export async function POST(request: Request): Promise<Response> {
       locale: lang,
       success_url: `${origin}/${lang}/membership?checkout=success`,
       cancel_url: `${origin}/${lang}/membership?checkout=cancelled`,
-      ...(taxOn() ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto' as const } } : {}),
     });
     return json(200, { url: session.url });
   } catch (e) {

@@ -3,7 +3,7 @@ const en = {
     save: 'Save', saved: 'Saved', cancel: 'Cancel', close: 'Close', back: 'Back', edit: 'Edit', delete: 'Delete',
     confirm: 'Confirm', search: 'Search', clear: 'Clear filters', continue: 'Continue', yes: 'Yes', no: 'No',
     optional: 'optional', add: 'Add', remove: 'Remove', all: 'All', new: 'New', viewAll: 'See all',
-    min: '{{count}} min', perMonth: '/ month', vatIncluded: 'VAT included', demo: 'Demo', demoData: 'Demo data',
+    min: '{{count}} min', perMonth: '/ month', demo: 'Demo', demoData: 'Demo data',
     moveUp: 'Move up', moveDown: 'Move down', open: 'Open', send: 'Send', or: 'or',
   },
   meta: {
@@ -68,7 +68,7 @@ const en = {
     choose: 'Choose {{tier}}', current: 'Your plan', change: 'Change plan',
   },
   membership: {
-    title: 'Membership', intro: 'Three monthly plans. All prices include VAT.',
+    title: 'Membership', intro: 'Three monthly plans.',
     billing: 'Monthly subscription. It renews automatically every month until you cancel. Cancel any time and keep access until the end of the month you paid for.',
     fineTitle: 'Footage reviews: the fine print',
     fine: [
@@ -81,7 +81,7 @@ const en = {
     rows: { library: 'Video library and courses', questions: 'Ask JLM questions a month', reviews: 'Footage reviews a month', calls: 'Coaching call', price: 'Price a month' },
     callValue: '1 a week, 45 min', perQuestion: '{{price}} each',
     confirmTitle: 'Before you pay',
-    confirmBody: 'You are starting {{tier}} at {{price}} a month (VAT included). It renews every month until you cancel.',
+    confirmBody: 'You are starting {{tier}} at {{price}} a month. It renews every month until you cancel.',
     agree: 'I understand this is a recurring monthly payment.',
     toPayment: 'Continue to payment',
     demoTitle: 'Demo checkout',
@@ -161,6 +161,8 @@ const en = {
     play: 'Play', pause: 'Pause', speed: 'Speed', fullscreen: 'Full screen', exitFullscreen: 'Exit full screen',
     resume: 'Resume from {{time}}', demoPlayer: "Demo player: the video service isn't connected yet, so this plays a timer instead of a video.",
     inCourse: 'Part of: {{course}}', next: 'Next lesson', seek: 'Video position',
+    processing: 'This video is being prepared. It will be ready in a few minutes.', comingSoon: 'This video is coming soon.',
+    playError: 'The video could not be loaded. Check your connection and refresh the page.',
   },
   courses: {
     title: 'Courses', intro: 'Ordered lessons that build one game.', lessons_one: '{{count}} lesson', lessons_other: '{{count}} lessons',
@@ -232,7 +234,7 @@ const en = {
     title: 'Admin', demoNote: 'Demo admin: changes last until you reload the page.',
     tabs: { overview: 'Overview', videos: 'Videos', courses: 'Courses', inbox: 'Ask JLM inbox', members: 'Members', settings: 'Site settings' },
     overview: {
-      active: 'Active members', mrr: 'Monthly revenue', mrrNote: 'Prices incl. VAT', waiting: 'Requests waiting',
+      active: 'Active members', mrr: 'Monthly revenue', waiting: 'Requests waiting',
       published: 'Published videos', drafts: 'Drafts', newMembers: 'New members (30 days)',
       places: 'Coaching places', services: 'Services', serviceDemo: 'Demo · connects in Phase {{phase}}',
       outbox: 'Demo email outbox', outboxEmpty: 'No emails yet.', waitlist: 'Coaching waitlist',
@@ -250,6 +252,8 @@ const en = {
       missing: 'No {{lang}} version: hidden from the {{lang}} library.', fileDemo: "Demo: files aren't uploaded. The video service connects in Phase 6.",
       chosen: 'Chosen: {{name}}', deleteConfirm: 'Delete “{{title}}”? It is also removed from courses.',
       durationAuto: 'Length is read from the file automatically.', edit: 'Edit video', untitled: 'Untitled',
+      uploading: 'Uploading… {{pct}}%', videoProcessing: 'Uploaded. Mux is preparing it; it will play in a few minutes.',
+      videoReady: 'Video ready.', noFile: 'No video file yet.', uploadFailed: 'The video could not be uploaded. Please try again.',
     },
     courses: {
       cover: 'Cover image',
@@ -276,7 +280,7 @@ const en = {
       achievements: 'Achievements', achievementsNote: 'Only real results. Never add or embellish.',
       social: 'Links', instagram: 'Instagram link', ibjjf: 'IBJJF profile link',
       faq: 'FAQ', question: 'Question', answer: 'Answer', addFaq: 'Add question',
-      pricing: 'Prices and limits', pricingNote: 'Prices include VAT. In Phase 5 saving here also updates Stripe.',
+      pricing: 'Prices and limits', pricingNote: 'What members pay. Saving here also updates Stripe.',
       price: 'Price a month (€)', oneOff: 'One-off question (€)', questions: 'Questions a month', reviews: 'Reviews a month',
       places: 'Coaching places', placesUsed: '{{used}} / {{total}} used',
       travel: 'Travel mode', travelOn: 'On: the site says replies take up to 6 days.', travelOff: 'Off: replies within 72 hours.',

@@ -1,8 +1,7 @@
 // Shared helpers for the Vercel functions in /api (files starting with "_" are not endpoints).
 // Server-only settings (Vercel → Settings → Environment Variables), never VITE_*:
 //   SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY), SUPABASE_URL (or VITE_SUPABASE_URL),
-//   STRIPE_SECRET_KEY (sk_test_... until the owner approves going live), STRIPE_WEBHOOK_SECRET,
-//   optional STRIPE_TAX=on to let Stripe Tax add VAT handling at checkout.
+//   STRIPE_SECRET_KEY (sk_test_... until the owner approves going live), STRIPE_WEBHOOK_SECRET.
 import Stripe from 'stripe';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
@@ -38,7 +37,6 @@ export function stripe(): Stripe {
 }
 export const stripeConfigured = () => !!env('STRIPE_SECRET_KEY');
 export const webhookSecret = () => env('STRIPE_WEBHOOK_SECRET');
-export const taxOn = () => env('STRIPE_TAX') === 'on';
 
 /** Who is asking: only from their own Supabase access token, never from the request body. */
 export async function userFrom(request: Request): Promise<User | null> {
@@ -67,12 +65,12 @@ export async function isAdmin(userId: string) {
   return !!data;
 }
 
-/** Site settings (prices in cents incl. VAT, coaching places), as edited in /admin. */
+/** Site settings (prices in cents, coaching places), as edited in /admin. */
 export async function settings(): Promise<{ prices: Record<Tier | 'oneOffQuestion', number>; coachingPlaces: number }> {
   const { data } = await admin().from('site_settings').select('data').eq('id', 1).single();
   const d = (data?.data ?? {}) as { prices?: Record<string, number>; coachingPlaces?: number };
   return {
-    prices: { academy: 1299, review: 3699, coaching: 7399, oneOffQuestion: 1899, ...(d.prices ?? {}) },
+    prices: { academy: 1000, review: 3500, coaching: 7000, oneOffQuestion: 1799, ...(d.prices ?? {}) },
     coachingPlaces: typeof d.coachingPlaces === 'number' ? d.coachingPlaces : 10,
   };
 }
@@ -116,7 +114,7 @@ export async function priceFor(kind: Kind): Promise<string> {
     : (await s.products.create({ name: p.name, metadata: { e58: kind } })).id;
   const created = await s.prices.create({
     product: productId, currency: 'eur', unit_amount: amount,
-    tax_behavior: 'inclusive', // prices shown to customers include VAT (HANDOFF.md section 5)
+    tax_behavior: 'inclusive', // the price is the total the customer pays (no VAT: not VAT-registered)
     lookup_key: p.lookup, transfer_lookup_key: true,
     ...(p.recurring ? { recurring: { interval: 'month' as const } } : {}),
     metadata: { e58: kind },

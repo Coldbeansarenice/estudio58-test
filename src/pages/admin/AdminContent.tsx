@@ -74,6 +74,7 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
     en: initial.versions.en ?? blankVersion(), es: initial.versions.es ?? blankVersion(),
   });
   const [files, setFiles] = useState<Record<Lang, string | null>>({ en: null, es: null });
+  const [uploadPct, setUploadPct] = useState<Record<Lang, number | null>>({ en: null, es: null });
   const setLangField = (l: Lang, k: keyof VideoVersion, val: string) => setVer((s) => ({ ...s, [l]: { ...s[l], [k]: val } }));
   const save = async () => {
     const versions: Video['versions'] = {};
@@ -114,9 +115,25 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
             setFiles((s) => ({ ...s, [l]: f.name }));
             const seconds = await readDuration(f);
             if (seconds) setVer((s) => ({ ...s, [l]: { ...s[l], durationSec: seconds } }));
-            const r = await videoService.upload(f);
-            setVer((s) => ({ ...s, [l]: { ...s[l], assetId: r.assetId } }));
+            setUploadPct((s) => ({ ...s, [l]: 0 }));
+            try {
+              const r = await videoService.upload(f, { videoId: v.id, lang: l }, (pct) => setUploadPct((s) => ({ ...s, [l]: pct })));
+              setVer((s) => ({ ...s, [l]: { ...s[l], assetId: r.assetId } }));
+            } catch {
+              toast(t('admin.videos.uploadFailed'));
+            } finally {
+              setUploadPct((s) => ({ ...s, [l]: null }));
+            }
           }} />
+          {videoService.mode !== 'demo' && (
+            <p className={`text-sm ${ver[l].assetId === 'ready' ? 'text-gold' : 'text-muted'}`} role="status">
+              {uploadPct[l] !== null
+                ? t('admin.videos.uploading', { pct: uploadPct[l] })
+                : ver[l].assetId === 'ready' ? t('admin.videos.videoReady')
+                : ver[l].assetId === 'processing' ? t('admin.videos.videoProcessing')
+                : t('admin.videos.noFile')}
+            </p>
+          )}
           <p className="hint">{t('admin.videos.durationAuto')} {ver[l].title && `(${clock(ver[l].durationSec)})`}</p>
         </fieldset>
       ))}
@@ -138,7 +155,8 @@ export function AdminVideos() {
   const [confirmDel, setConfirmDel] = useState<Video | null>(null);
   const title = (v: Video) => v.versions[lang]?.title ?? v.versions.en?.title ?? v.versions.es?.title ?? t('admin.videos.untitled');
   const list = data.videos.filter((v) => !q || `${v.versions.en?.title} ${v.versions.es?.title}`.toLowerCase().includes(q.toLowerCase()));
-  const fresh = (): Video => ({ id: newId('v'), categoryId: data.categories[0]?.id ?? '', level: 'beginner', type: 'technique', status: 'draft', featured: false, createdAt: new Date().toISOString(), thumbHue: Math.floor(Math.random() * 360), versions: {}, isDemo: true });
+  const fresh = (): Video => ({ id: crypto.randomUUID(), // real id up front, so a file can upload before the first save
+    categoryId: data.categories[0]?.id ?? '', level: 'beginner', type: 'technique', status: 'draft', featured: false, createdAt: new Date().toISOString(), thumbHue: Math.floor(Math.random() * 360), versions: {}, isDemo: true });
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -176,7 +194,7 @@ export function AdminVideos() {
             <p>{t('admin.videos.deleteConfirm', { title: title(confirmDel) })}</p>
             <div className="mt-5 flex justify-end gap-2">
               <button className="btn-ghost" onClick={() => setConfirmDel(null)}>{t('common.cancel')}</button>
-              <button className="btn-danger" onClick={async () => { await db.deleteVideo(confirmDel.id); setConfirmDel(null); }}>{t('common.delete')}</button>
+              <button className="btn-danger" onClick={async () => { await videoService.remove(confirmDel.id); await db.deleteVideo(confirmDel.id); setConfirmDel(null); }}>{t('common.delete')}</button>
             </div>
           </>
         )}

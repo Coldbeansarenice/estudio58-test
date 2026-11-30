@@ -153,7 +153,7 @@ export interface TierLimits {
 }
 
 export interface SiteSettings {
-  /** Prices in euro cents, VAT included (what customers see). */
+  /** Prices in euro cents (what customers pay). */
   prices: Record<TierId, number> & { oneOffQuestion: number };
   limits: Record<TierId, TierLimits>;
   coachingPlaces: number;

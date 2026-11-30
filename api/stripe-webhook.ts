@@ -65,7 +65,7 @@ async function syncSubscription(subscriptionId: string) {
   if (error) throw new Error(`subscriptions upsert: ${error.message}`);
 }
 
-/** One-off €18.99 question: create the Ask JLM request now that it's paid. */
+/** One-off €17.99 question: create the Ask JLM request now that it's paid. */
 async function createPaidQuestion(session: Stripe.Checkout.Session) {
   const pendingId = session.metadata?.pending_question_id;
   if (!pendingId || session.payment_status !== 'paid') return;

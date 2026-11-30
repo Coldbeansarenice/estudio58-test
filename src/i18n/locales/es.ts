@@ -6,7 +6,7 @@ const es: Resource = {
     save: 'Guardar', saved: 'Guardado', cancel: 'Cancelar', close: 'Cerrar', back: 'Atrás', edit: 'Editar', delete: 'Eliminar',
     confirm: 'Confirmar', search: 'Buscar', clear: 'Quitar filtros', continue: 'Continuar', yes: 'Sí', no: 'No',
     optional: 'opcional', add: 'Añadir', remove: 'Quitar', all: 'Todos', new: 'Nuevo', viewAll: 'Ver todo',
-    min: '{{count}} min', perMonth: '/ mes', vatIncluded: 'IVA incluido', demo: 'Demo', demoData: 'Datos de demostración',
+    min: '{{count}} min', perMonth: '/ mes', demo: 'Demo', demoData: 'Datos de demostración',
     moveUp: 'Subir', moveDown: 'Bajar', open: 'Abrir', send: 'Enviar', or: 'o',
   },
   meta: {
@@ -71,7 +71,7 @@ const es: Resource = {
     choose: 'Elegir {{tier}}', current: 'Tu plan', change: 'Cambiar de plan',
   },
   membership: {
-    title: 'Membresía', intro: 'Tres planes mensuales. Todos los precios incluyen IVA.',
+    title: 'Membresía', intro: 'Tres planes mensuales.',
     billing: 'Suscripción mensual. Se renueva automáticamente cada mes hasta que la canceles. Cancela cuando quieras y mantén el acceso hasta el final del mes que pagaste.',
     fineTitle: 'Análisis de vídeo: la letra pequeña',
     fine: [
@@ -84,7 +84,7 @@ const es: Resource = {
     rows: { library: 'Biblioteca de vídeos y cursos', questions: 'Preguntas Ask JLM al mes', reviews: 'Análisis de vídeo al mes', calls: 'Llamada de entrenamiento', price: 'Precio al mes' },
     callValue: '1 a la semana, 45 min', perQuestion: '{{price}} cada una',
     confirmTitle: 'Antes de pagar',
-    confirmBody: 'Vas a empezar {{tier}} por {{price}} al mes (IVA incluido). Se renueva cada mes hasta que la canceles.',
+    confirmBody: 'Vas a empezar {{tier}} por {{price}} al mes. Se renueva cada mes hasta que la canceles.',
     agree: 'Entiendo que es un pago mensual recurrente.',
     toPayment: 'Continuar al pago',
     demoTitle: 'Pago de demostración',
@@ -164,6 +164,8 @@ const es: Resource = {
     play: 'Reproducir', pause: 'Pausa', speed: 'Velocidad', fullscreen: 'Pantalla completa', exitFullscreen: 'Salir de pantalla completa',
     resume: 'Continuar desde {{time}}', demoPlayer: 'Reproductor de demostración: el servicio de vídeo aún no está conectado, así que reproduce un temporizador en lugar de un vídeo.',
     inCourse: 'Parte de: {{course}}', next: 'Siguiente lección', seek: 'Posición del vídeo',
+    processing: 'Este vídeo se está preparando. Estará listo en unos minutos.', comingSoon: 'Este vídeo llegará pronto.',
+    playError: 'No se pudo cargar el vídeo. Revisa tu conexión y recarga la página.',
   },
   courses: {
     title: 'Cursos', intro: 'Lecciones en orden que construyen un juego.', lessons_one: '{{count}} lección', lessons_other: '{{count}} lecciones',
@@ -235,7 +237,7 @@ const es: Resource = {
     title: 'Administración', demoNote: 'Administración de demostración: los cambios duran hasta que recargues la página.',
     tabs: { overview: 'Resumen', videos: 'Vídeos', courses: 'Cursos', inbox: 'Bandeja Ask JLM', members: 'Miembros', settings: 'Ajustes del sitio' },
     overview: {
-      active: 'Miembros activos', mrr: 'Ingresos mensuales', mrrNote: 'Precios con IVA', waiting: 'Solicitudes pendientes',
+      active: 'Miembros activos', mrr: 'Ingresos mensuales', waiting: 'Solicitudes pendientes',
       published: 'Vídeos publicados', drafts: 'Borradores', newMembers: 'Miembros nuevos (30 días)',
       places: 'Plazas de Entrenamiento', services: 'Servicios', serviceDemo: 'Demo · se conecta en la Fase {{phase}}',
       outbox: 'Correos de demostración', outboxEmpty: 'Aún no hay correos.', waitlist: 'Lista de espera de Entrenamiento',
@@ -253,6 +255,8 @@ const es: Resource = {
       missing: 'Sin versión en {{lang}}: oculto en la biblioteca en {{lang}}.', fileDemo: 'Demo: los archivos no se suben. El servicio de vídeo se conecta en la Fase 6.',
       chosen: 'Elegido: {{name}}', deleteConfirm: '¿Eliminar «{{title}}»? También se quita de los cursos.',
       durationAuto: 'La duración se lee del archivo automáticamente.', edit: 'Editar vídeo', untitled: 'Sin título',
+      uploading: 'Subiendo… {{pct}}%', videoProcessing: 'Subido. Mux lo está preparando; se podrá ver en unos minutos.',
+      videoReady: 'Vídeo listo.', noFile: 'Aún no hay archivo de vídeo.', uploadFailed: 'No se pudo subir el vídeo. Inténtalo de nuevo.',
     },
     courses: {
       cover: 'Imagen de portada',
@@ -279,7 +283,7 @@ const es: Resource = {
       achievements: 'Logros', achievementsNote: 'Solo resultados reales. Nunca añadir ni exagerar.',
       social: 'Enlaces', instagram: 'Enlace de Instagram', ibjjf: 'Enlace del perfil IBJJF',
       faq: 'Preguntas frecuentes', question: 'Pregunta', answer: 'Respuesta', addFaq: 'Añadir pregunta',
-      pricing: 'Precios y límites', pricingNote: 'Los precios incluyen IVA. En la Fase 5, guardar aquí también actualiza Stripe.',
+      pricing: 'Precios y límites', pricingNote: 'Lo que pagan los miembros. Guardar aquí también actualiza Stripe.',
       price: 'Precio al mes (€)', oneOff: 'Pregunta suelta (€)', questions: 'Preguntas al mes', reviews: 'Análisis al mes',
       places: 'Plazas de Entrenamiento', placesUsed: '{{used}} / {{total}} ocupadas',
       travel: 'Modo viaje', travelOn: 'Activado: la web dice que las respuestas tardan hasta 6 días.', travelOff: 'Desactivado: respuestas en 72 horas.',

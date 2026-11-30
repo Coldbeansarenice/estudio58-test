@@ -3,7 +3,7 @@
 // owner approves going live); otherwise the demo below, where nothing is charged.
 //   - startCheckout → api/checkout.ts creates a Checkout Session and the page goes to Stripe.
 //   - openPortal → api/portal.ts opens Stripe's customer portal.
-//   - payOneOffQuestion → api/one-off.ts (€18.99); the webhook creates the request once paid.
+//   - payOneOffQuestion → api/one-off.ts (€17.99); the webhook creates the request once paid.
 //   - Access changes ONLY in the Stripe webhook (api/stripe-webhook.ts), never on the checkout
 //     redirect. The demo mirrors this: `demoWebhook` is the only place that changes a subscription,
 //     and the UI has to call it explicitly ("simulate webhook").
@@ -22,7 +22,7 @@ export type CheckoutResult =
 export interface PaymentsAdapter {
   readonly mode: 'demo' | 'stripe-test' | 'stripe-live';
   startCheckout(memberId: string | null, tier: TierId): Promise<CheckoutResult>;
-  /** Academy members: €18.99 one-off technique question. With Stripe, the question is created after payment. */
+  /** Academy members: €17.99 one-off technique question. With Stripe, the question is created after payment. */
   payOneOffQuestion(input: CreateRequestInput): Promise<{ kind: 'demo' } | { kind: 'redirect'; url: string }>;
   /** Stripe customer portal. In demo mode the app shows its own stand-in. */
   openPortal(memberId: string): Promise<{ kind: 'demo' } | { kind: 'redirect'; url: string }>;

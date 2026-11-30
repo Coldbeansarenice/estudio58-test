@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { db, video as videoService } from '../adapters';
 import type { Playback } from '../adapters/video';
@@ -9,6 +9,8 @@ import { Link, useRouter } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { BookmarkButton, Empty, SectionHead, Thumb, VideoCard, usePageMeta } from '../components/ui';
 import { CONTENT_TYPES, LEVELS, type Member } from '../types';
+
+const MuxVideo = lazy(() => import('../components/MuxVideo'));
 
 function useMemberBits(me: Member) {
   const data = db.useData();
@@ -217,6 +219,9 @@ function Player({ me, item }: { me: Member; item: LocalVideo }) {
   const box = useRef<HTMLDivElement>(null);
   const posRef = useRef(pos);
   posRef.current = pos;
+  const lastSave = useRef(0);
+  // Where the real player starts (resume point), fixed when the page opens so it never jumps mid-video.
+  const startAt = useRef(pos);
 
   useEffect(() => {
     let alive = true;
@@ -252,8 +257,42 @@ function Player({ me, item }: { me: Member; item: LocalVideo }) {
     } catch { /* not allowed here (for example inside a preview frame) */ }
   };
 
-  if (playback?.kind === 'signed') {
-    return <video className="aspect-video w-full rounded-[6px] bg-black" src={playback.src} controls playsInline />;
+  if (playback?.kind === 'mux') {
+    return (
+      <Suspense fallback={<Thumb hue={item.video.thumbHue} src={db.imageUrl(item.video.thumbnailName)} className="!rounded-[6px]" />}>
+        <MuxVideo
+          playbackId={playback.playbackId}
+          tokens={playback.tokens}
+          title={item.v.title}
+          startTime={startAt.current}
+          onTime={(sec, total) => {
+            setPos(sec); // keeps posRef current, so leaving the page saves the right spot
+            const now = Date.now();
+            if (now - lastSave.current > 5000 && sec > 1) {
+              lastSave.current = now;
+              const length = total || dur;
+              void db.saveProgress(me.id, item.video.id, sec, length > 0 && sec / length >= 0.95);
+            }
+          }}
+          onEnded={() => void db.saveProgress(me.id, item.video.id, dur || posRef.current, true)}
+        />
+      </Suspense>
+    );
+  }
+
+  if (videoService.mode !== 'demo' && !playback) {
+    return <Thumb hue={item.video.thumbHue} src={db.imageUrl(item.video.thumbnailName)} label={item.v.title} className="!rounded-[6px]" />;
+  }
+
+  if (playback?.kind === 'missing' || playback?.kind === 'error') {
+    return (
+      <div className="overflow-hidden rounded-[6px] border border-line bg-black">
+        <Thumb hue={item.video.thumbHue} src={db.imageUrl(item.video.thumbnailName)} label={item.v.title} className="!rounded-none" />
+        <p className="border-t border-line bg-surface px-3 py-2 text-sm text-muted">
+          {playback.kind === 'error' ? t('video.playError') : playback.processing ? t('video.processing') : t('video.comingSoon')}
+        </p>
+      </div>
+    );
   }
 
   return (
