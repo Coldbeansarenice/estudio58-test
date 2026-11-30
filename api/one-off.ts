@@ -21,11 +21,14 @@ export async function POST(request: Request): Promise<Response> {
   const sub = await subscriptionOf(user.id);
   if (!hasPaidAccess(sub) || sub!.tier !== 'academy') return json(409, { error: 'notAllowed' });
 
+  // Tidy up questions this member started paying for but abandoned (older than a day).
+  await admin().from('pending_questions').delete().eq('user_id', user.id).lt('created_at', new Date(Date.now() - 86_400_000).toISOString());
+
   const { data: pending, error } = await admin().from('pending_questions').insert({
     user_id: user.id, lang, privacy: b.privacy === 'public' ? 'public' : 'private', subject, body: text,
     video_id: b.videoId && UUID.test(b.videoId) ? b.videoId : null,
   }).select('id').single();
-  if (error || !pending) { console.error('[one-off] pending', error); return json(500, { error: 'failed' }); }
+  if (error || !pending) { console.error('[one-off] pending', error?.code); return json(500, { error: 'failed' }); }
 
   try {
     const origin = originOf(request);
@@ -43,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
     await admin().from('pending_questions').update({ stripe_session_id: session.id }).eq('id', pending.id);
     return json(200, { url: session.url });
   } catch (e) {
-    console.error('[one-off]', e);
+    console.error('[one-off]', (e as { type?: string })?.type ?? 'error');
     await admin().from('pending_questions').delete().eq('id', pending.id);
     return json(500, { error: 'failed' });
   }

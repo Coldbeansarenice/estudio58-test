@@ -7,6 +7,11 @@
 //   customer.subscription.deleted, invoice.payment_failed, invoice.paid
 import type Stripe from 'stripe';
 import { admin, json, stripe, tierOfPrice, webhookSecret, type Tier } from './_lib/server.js';
+import { memberOf, sendOnce, sendRequestEmails, setOrigin } from './_lib/email.js';
+
+const TIER_NAMES: Record<Tier, { en: string; es: string }> = {
+  academy: { en: 'Academy', es: 'Academia' }, review: { en: 'Review', es: 'Análisis' }, coaching: { en: 'Coaching', es: 'Entrenamiento' },
+};
 
 type OurStatus = 'none' | 'active' | 'past_due' | 'paused' | 'canceled';
 const STATUS: Record<Stripe.Subscription.Status, OurStatus> = {
@@ -62,7 +67,18 @@ async function syncSubscription(subscriptionId: string) {
     stripe_subscription_id: ended ? null : sub.id,
     updated_at: new Date().toISOString(),
   });
-  if (error) throw new Error(`subscriptions upsert: ${error.message}`);
+  // 23503 = the member deleted their account (api/delete-account.ts cancels first, then Stripe reports it):
+  // nothing to save. Throwing would make Stripe retry for days and eventually switch the webhook off.
+  if (error?.code === '23503') { console.error('[webhook] member no longer exists', sub.id); return undefined; }
+  if (error) throw new Error(`subscriptions upsert: ${error.code}`);
+
+  // Emails (Phase 7; nothing is sent until Resend is set up). Once per subscription / per invoice.
+  const tier = ended ? null : tierOfPrice(item?.price);
+  if (status === 'active' && tier) {
+    const m = await memberOf(userId);
+    await sendOnce('welcome', sub.id, m.email, m.lang, { name: m.name, tier: TIER_NAMES[tier][m.lang] });
+  }
+  return userId;
 }
 
 /** One-off €17.99 question: create the Ask JLM request now that it's paid. */
@@ -72,15 +88,17 @@ async function createPaidQuestion(session: Stripe.Checkout.Session) {
   const db = admin();
   const { data: q } = await db.from('pending_questions').select('*').eq('id', pendingId).maybeSingle();
   if (!q) return; // already handled (Stripe can deliver an event more than once)
-  const { error } = await db.from('requests').insert({
+  const { data: created, error } = await db.from('requests').insert({
     user_id: q.user_id, type: 'question', lang: q.lang, privacy: q.privacy, subject: q.subject, body: q.body,
     video_id: q.video_id, paid_one_off: true,
-  });
-  if (error) throw new Error(`requests insert: ${error.message}`);
+  }).select('id').single();
+  if (error) throw new Error(`requests insert: ${error.code}`);
   await db.from('pending_questions').delete().eq('id', pendingId);
+  await sendRequestEmails(created.id);
 }
 
 export async function POST(request: Request): Promise<Response> {
+  setOrigin(request);
   const secret = webhookSecret();
   const signature = request.headers.get('stripe-signature');
   if (!secret || !signature) return json(400, { error: 'not_configured' });
@@ -112,14 +130,21 @@ export async function POST(request: Request): Promise<Response> {
       case 'invoice.paid': {
         const inv = event.data.object as unknown as { subscription?: string | { id: string } | null; parent?: { subscription_details?: { subscription?: string | { id: string } } } };
         const ref = inv.subscription ?? inv.parent?.subscription_details?.subscription;
-        if (ref) await syncSubscription(typeof ref === 'string' ? ref : ref.id);
+        if (!ref) break;
+        const userId = await syncSubscription(typeof ref === 'string' ? ref : ref.id);
+        if (event.type === 'invoice.payment_failed' && userId) {
+          const m = await memberOf(userId);
+          await sendOnce('paymentFailed', (event.data.object as { id: string }).id, m.email, m.lang, { name: m.name });
+        }
         break;
       }
       default:
         break;
     }
   } catch (e) {
-    console.error('[webhook]', event.type, e);
+    // Log our own short messages ("label: code") or Stripe's error type, never provider text.
+    const msg = (e as Error)?.message ?? '';
+    console.error('[webhook]', event.type, /^(subscriptions|requests) /.test(msg) ? msg : (e as { type?: string })?.type ?? 'error');
     return json(500, { error: 'handler_failed' }); // Stripe retries later
   }
   return json(200, { received: true });

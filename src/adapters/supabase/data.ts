@@ -37,7 +37,7 @@ interface ProgressRow { user_id: string; video_id: string; position_sec: number;
 interface BookmarkRow { user_id: string; video_id: string; created_at: string }
 interface NoticeRow { id: string; user_id: string; kind: Notice['kind']; request_id: string | null; read: boolean; created_at: string }
 interface WaitlistRow { user_id: string; invited: boolean; created_at: string }
-interface AssetRow { video_id: string; lang: Lang; playback_id: string | null }
+interface AssetRow { video_id: string; lang: Lang; playback_id: string | null; pending_upload_id: string | null }
 
 /** Defaults until site_settings loads (same values the migration inserts). The FAQ lives in the database. */
 const DEFAULT_SETTINGS: SiteSettings = { ...JSON.parse(JSON.stringify(seedSettings)), faq: [] };
@@ -93,7 +93,7 @@ function withAssetState(videos: Video[], assets: AssetRow[]): Video[] {
     const versions = { ...v.versions };
     for (const a of assets.filter((x) => x.video_id === v.id)) {
       const cur = versions[a.lang];
-      if (cur) versions[a.lang] = { ...cur, assetId: a.playback_id ? 'ready' : 'processing' };
+      if (cur) versions[a.lang] = { ...cur, assetId: a.pending_upload_id || !a.playback_id ? 'processing' : 'ready' };
     }
     return { ...v, versions };
   });
@@ -178,7 +178,7 @@ async function loadMember(me: User): Promise<Partial<DemoState>> {
     sb.from('notifications').select('*').eq('user_id', me.id).order('created_at', { ascending: false }),
     sb.from('waitlist').select('*').order('created_at', { ascending: true }),
     // Upload state for /admin only (row-level security returns nothing to members; never playback URLs).
-    sb.from('video_assets').select('video_id, lang, playback_id'),
+    sb.from('video_assets').select('video_id, lang, playback_id, pending_upload_id'),
   ]);
   const progressMap: DemoState['progress'] = {};
   for (const p of rows<ProgressRow>('watch_progress', progress)) {

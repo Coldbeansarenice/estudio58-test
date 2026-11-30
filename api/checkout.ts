@@ -26,6 +26,11 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const customer = await customerFor(user, sub);
+    // Close any checkout this member left open (another tab, an earlier try), so they can't pay for two plans.
+    const open = await stripe().checkout.sessions.list({ customer, status: 'open', limit: 10 });
+    for (const s of open.data) {
+      if (s.mode === 'subscription') await stripe().checkout.sessions.expire(s.id).catch(() => undefined);
+    }
     const origin = originOf(request);
     const session = await stripe().checkout.sessions.create({
       mode: 'subscription',
@@ -39,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
     });
     return json(200, { url: session.url });
   } catch (e) {
-    console.error('[checkout]', e);
+    console.error('[checkout]', (e as { type?: string })?.type ?? 'error');
     return json(500, { error: 'checkout_failed' });
   }
 }

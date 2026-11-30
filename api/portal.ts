@@ -18,7 +18,7 @@ export async function POST(request: Request): Promise<Response> {
     });
     return json(200, { url: session.url });
   } catch (e) {
-    console.error('[portal]', e);
+    console.error('[portal]', (e as { type?: string })?.type ?? 'error');
     return json(500, { error: 'portal_failed' });
   }
 }

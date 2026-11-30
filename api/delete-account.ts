@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
       await stripe().subscriptions.cancel(sub.stripe_subscription_id);
     } catch (e) {
       const code = (e as { code?: string }).code;
-      if (code !== 'resource_missing') { console.error('[delete-account] cancel', e); return json(500, { error: 'cancel_failed' }); }
+      if (code !== 'resource_missing') { console.error('[delete-account] cancel', code ?? 'error'); return json(500, { error: 'cancel_failed' }); }
     }
   }
 

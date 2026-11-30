@@ -34,9 +34,10 @@ export async function POST(request: Request): Promise<Response> {
         passthrough: JSON.stringify({ video_id: videoId, lang }),
       },
     });
-    // Mark this language as "processing" (no playback id yet); the webhook completes it.
+    // Remember which upload is the newest for this language. The video already playing (if any) keeps
+    // playing until the webhook swaps in the new one; a late result from an older upload is ignored.
     const { error } = await db.from('video_assets').upsert(
-      { video_id: videoId, lang, provider: 'mux', playback_id: null },
+      { video_id: videoId, lang, provider: 'mux', pending_upload_id: upload.id },
       { onConflict: 'video_id,lang' },
     );
     if (error) console.error('[mux-upload] asset row', error.code);

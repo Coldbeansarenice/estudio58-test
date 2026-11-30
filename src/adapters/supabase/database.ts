@@ -22,6 +22,23 @@ function check(label: string, res: { error: { message: string; code?: string } |
   }
 }
 
+/** Ask the server to send the emails for something that just happened (Phase 7, api/notify.ts).
+ *  Fire-and-forget: an email problem never blocks the action itself. Does nothing until Resend is set up. */
+function notify(kind: 'request' | 'reply' | 'waitlist' | 'invite', id?: string) {
+  void (async () => {
+    try {
+      const { data } = await sb().auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) return;
+      await fetch('/api/notify', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, id }),
+      });
+    } catch { /* ignore: the action already succeeded */ }
+  })();
+}
+
 const me = () => {
   const id = sbStore.get().sessionMemberId;
   if (!id) throw new Error('Not signed in');
@@ -122,6 +139,7 @@ export const supabaseDb: DatabaseAdapter = {
       console.error('[supabase] create_request:', error.code, error.message);
       return { ok: false, error: 'failed' };
     }
+    notify('request', data as string);
     await refresh();
     return { ok: true, id: data as string };
   },
@@ -130,6 +148,7 @@ export const supabaseDb: DatabaseAdapter = {
     if (sbStore.get().waitlist.some((w) => w.memberId === memberId)) return;
     const res = await sb().from('waitlist').insert({ user_id: memberId });
     if (res.error?.code !== '23505') check('join waitlist', res); // 23505 = already on it
+    if (!res.error) notify('waitlist');
     await refresh();
   },
 
@@ -142,6 +161,7 @@ export const supabaseDb: DatabaseAdapter = {
     }));
     check('mark answered', await sb().from('requests').update({ status: 'answered' }).eq('id', requestId));
     check('notify member', await sb().from('notifications').insert({ user_id: req.memberId, kind: 'reply', request_id: requestId }));
+    notify('reply', requestId);
     await refresh();
   },
 
@@ -221,8 +241,8 @@ export const supabaseDb: DatabaseAdapter = {
   },
 
   async inviteFromWaitlist(memberId) {
-    // The invite email is sent by the server in Phase 7 (Resend).
     check('invite', await sb().from('waitlist').update({ invited: true }).eq('user_id', memberId));
+    notify('invite', memberId); // the invite email is sent by the server (Phase 7)
     sbStore.set((s) => ({ waitlist: s.waitlist.map((w) => (w.memberId === memberId ? { ...w, invited: true } : w)) }));
   },
 };

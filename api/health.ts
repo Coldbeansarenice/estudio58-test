@@ -38,6 +38,10 @@ export async function GET(): Promise<Response> {
     muxSigningKeyId: describe(e.MUX_SIGNING_KEY_ID, { '': 'signing key id' }),
     muxSigningKeyPrivate: describe(e.MUX_SIGNING_KEY_PRIVATE, { LS0t: 'base64 private key', '-----BEGIN': 'PEM private key' }),
     muxWebhookSecret: describe(e.MUX_WEBHOOK_SECRET, { '': 'webhook secret' }),
+    resendApiKey: describe(e.RESEND_API_KEY, { re_: 'Resend API key' }),
+    emailFrom: { set: !!e.EMAIL_FROM?.trim(), looksLikeAddress: /\S+@\S+\.\S+/.test(e.EMAIL_FROM ?? '') },
+    ownerEmail: { set: !!e.OWNER_EMAIL?.trim() },
+    siteUrl: { set: !!e.SITE_URL?.trim() },
   };
 
   try {
