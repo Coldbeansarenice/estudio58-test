@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { db, video as videoService } from '../../adapters';
 import { newId } from '../../demo/store';
@@ -75,6 +75,19 @@ function VideoEditor({ initial, onClose }: { initial: Video; onClose: () => void
   });
   const [files, setFiles] = useState<Record<Lang, string | null>>({ en: null, es: null });
   const [uploadPct, setUploadPct] = useState<Record<Lang, number | null>>({ en: null, es: null });
+  // While a file is processing at the video service, check every 8 seconds so the status turns to "ready" by itself.
+  const waiting = ver.en.assetId === 'processing' || ver.es.assetId === 'processing';
+  useEffect(() => {
+    if (!waiting || videoService.mode === 'demo') return;
+    const id = window.setInterval(async () => {
+      const st = await videoService.status(v.id).catch(() => ({} as Partial<Record<Lang, 'ready' | 'processing'>>));
+      setVer((s) => ({
+        en: st.en === 'ready' && s.en.assetId === 'processing' ? { ...s.en, assetId: 'ready' } : s.en,
+        es: st.es === 'ready' && s.es.assetId === 'processing' ? { ...s.es, assetId: 'ready' } : s.es,
+      }));
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [waiting, v.id]);
   const setLangField = (l: Lang, k: keyof VideoVersion, val: string) => setVer((s) => ({ ...s, [l]: { ...s[l], [k]: val } }));
   const save = async () => {
     const versions: Video['versions'] = {};

@@ -22,6 +22,8 @@ export interface VideoAdapter {
   upload(file: File, target: { videoId: string; lang: Lang }, onProgress?: (pct: number) => void): Promise<{ assetId: string | null; demo: boolean }>;
   /** Admin: delete the video's files at the video service (before deleting the video). */
   remove(videoId: string): Promise<void>;
+  /** Admin: current file state per language ('ready', 'processing', or missing), read from the database. */
+  status(videoId: string): Promise<Partial<Record<Lang, 'ready' | 'processing'>>>;
 }
 
 const demoVideo: VideoAdapter = {
@@ -29,6 +31,7 @@ const demoVideo: VideoAdapter = {
   async getPlayback() { return { kind: 'demo' }; },
   async upload() { return { assetId: null, demo: true }; },
   async remove() { /* nothing stored */ },
+  async status() { return {}; },
 };
 
 async function token(): Promise<string> {
@@ -78,6 +81,15 @@ const muxVideo: VideoAdapter = {
   },
   async remove(videoId) {
     await post('/api/mux-delete', { videoId }).catch(() => undefined);
+  },
+  async status(videoId) {
+    // Row-level security: only the admin can read video_assets.
+    const { data } = await supabase!.from('video_assets').select('lang, playback_id, pending_upload_id').eq('video_id', videoId);
+    const out: Partial<Record<Lang, 'ready' | 'processing'>> = {};
+    for (const r of (data ?? []) as { lang: Lang; playback_id: string | null; pending_upload_id: string | null }[]) {
+      out[r.lang] = r.pending_upload_id || !r.playback_id ? 'processing' : 'ready';
+    }
+    return out;
   },
 };
 
