@@ -1,7 +1,8 @@
-// GET /api/health  →  which server settings are present and working.
+// GET /api/health  →  which server settings are present and working (details for the admin only:
+// send the admin's login as "Authorization: Bearer <access token>").
 // NEVER returns a key, a secret, or any raw error text (error messages can contain the values
 // that caused them). Only yes/no answers, the key KIND (test/live/secret/legacy) and its length.
-import { admin, json, stripe } from './_lib/server.js';
+import { admin, isAdmin, json, stripe, userFrom } from './_lib/server.js';
 import { mux, muxConfigured } from './_lib/mux.js';
 
 declare const process: { env: Record<string, string | undefined> };
@@ -26,7 +27,7 @@ function reason(err: unknown): string {
   return 'no: could not connect';
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   const e = process.env;
   const report: Record<string, unknown> = {
     supabaseUrl: { set: !!(e.SUPABASE_URL ?? e.VITE_SUPABASE_URL) },
@@ -66,5 +67,13 @@ export async function GET(): Promise<Response> {
   } else {
     report.muxWorks = 'not set up yet';
   }
+  // Details (which keys are set, their kind and length) only for the signed-in admin; everyone else gets
+  // the three yes/no answers (opening the address directly shows only those; details need the token).
+  let staff = false;
+  try {
+    const user = await userFrom(request);
+    staff = !!user && (await isAdmin(user.id));
+  } catch { /* not configured */ }
+  if (!staff) return json(200, { supabaseWorks: report.supabaseWorks, stripeWorks: report.stripeWorks, muxWorks: report.muxWorks, details: 'admin only' });
   return json(200, report);
 }

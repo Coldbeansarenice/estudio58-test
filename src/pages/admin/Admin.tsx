@@ -80,6 +80,7 @@ function Overview() {
         )}
       </section>
 
+      {db.mode === 'demo' && (
       <section>
         <h2 className="mb-3 flex items-center gap-2 text-2xl font-bold">{t('admin.overview.outbox')} <DemoTag /></h2>
         {data.outbox.length === 0 ? <Empty>{t('admin.overview.outboxEmpty')}</Empty> : (
@@ -93,6 +94,7 @@ function Overview() {
           </ul>
         )}
       </section>
+      )}
     </div>
   );
 }
