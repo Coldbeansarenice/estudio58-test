@@ -45,7 +45,7 @@ export async function POST(request: Request): Promise<Response> {
       case 'waitlist': {
         const { data: w } = await db.from('waitlist').select('user_id').eq('user_id', user.id).maybeSingle();
         if (!w) return json(404, { error: 'not_found' });
-        const sent = await sendOnce('waitlistOwner', user.id, ownerEmail(), 'en', { email: user.email ?? '' });
+        const sent = await sendOnce('waitlistOwner', user.id, ownerEmail(), 'en', { email: user.email ?? '', replyTo: user.email ?? '' });
         return json(200, { sent });
       }
       case 'invite': {
