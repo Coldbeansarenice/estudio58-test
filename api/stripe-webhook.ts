@@ -101,7 +101,8 @@ export async function POST(request: Request): Promise<Response> {
   setOrigin(request);
   const secret = webhookSecret();
   const signature = request.headers.get('stripe-signature');
-  if (!secret || !signature) return json(400, { error: 'not_configured' });
+  if (!secret) return json(503, { error: 'not_configured' });
+  if (!signature) return json(400, { error: 'bad_signature' });
 
   let event: Stripe.Event;
   try {
