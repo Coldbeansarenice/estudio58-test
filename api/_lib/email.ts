@@ -99,11 +99,15 @@ export async function sendOnce(kind: EmailKind, ref: string, to: string | null |
   if (error || !claimed?.length) return false; // already sent (or the log is unavailable: don't risk duplicates)
   const c = content(kind, lang, vars);
   const { text, html } = render(c, lang);
+  // The sending address has no inbox. A member who presses Reply reaches Jean; when Jean replies to a
+  // notice about a member, the reply goes straight to that member.
+  const toOwner = kind === 'requestOwner' || kind === 'waitlistOwner';
+  const replyTo = toOwner ? vars.replyTo : ownerEmail();
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: plain('EMAIL_FROM'), to: [to], subject: c.subject, text, html }),
+      body: JSON.stringify({ from: plain('EMAIL_FROM'), to: [to], subject: c.subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (res.ok) return true;
     console.error('[email] resend status', res.status, kind);
@@ -129,6 +133,7 @@ export async function sendRequestEmails(requestId: string) {
   await sendOnce('requestReceived', r.id, p?.email, lang, { name: p?.first_name ?? '', subject: r.subject ?? '', travel });
   await sendOnce('requestOwner', r.id, ownerEmail(), 'en', {
     who: p?.first_name || p?.email || 'A member', type: TYPE_NAMES[r.type] ?? r.type, lang, subject: r.subject ?? '', paid: r.paid_one_off ? 'yes' : 'no',
+    replyTo: p?.email ?? '',
   });
 }
 
