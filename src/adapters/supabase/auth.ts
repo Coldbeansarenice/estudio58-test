@@ -62,6 +62,15 @@ export const supabaseAuth: AuthAdapter = {
     });
     if (error) console.error('[supabase auth] reset:', error.code, error.message);
   },
+  async verifyEmailLink(tokenHash, type) {
+    const allowed = ['signup', 'recovery', 'email_change', 'email', 'invite', 'magiclink'] as const;
+    const kind = allowed.find((x) => x === type);
+    if (!kind || !tokenHash) return false;
+    const { data, error } = await sb().auth.verifyOtp({ token_hash: tokenHash, type: kind });
+    if (error || !data.user) { console.error('[supabase auth] link:', error?.code ?? 'no_user'); return false; }
+    await refresh(data.user); // so the next page already knows who is signed in
+    return true;
+  },
   async updatePassword(password) {
     if (password.length < 8) return { ok: false, error: 'weakPassword' };
     const { error } = await sb().auth.updateUser({ password });
