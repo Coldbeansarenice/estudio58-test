@@ -19,6 +19,8 @@ export type CheckoutResult =
   | { kind: 'redirect'; url: string }
   | { kind: 'refused'; reason: 'coachingFull' | 'notSignedIn' | 'alreadySubscribed' };
 
+export type UpgradeResult = 'upgraded' | 'paymentFailed' | 'coachingFull' | 'notEligible';
+
 export interface PaymentsAdapter {
   readonly mode: 'demo' | 'stripe-test' | 'stripe-live';
   startCheckout(memberId: string | null, tier: TierId): Promise<CheckoutResult>;
@@ -26,6 +28,9 @@ export interface PaymentsAdapter {
   payOneOffQuestion(input: CreateRequestInput): Promise<{ kind: 'demo' } | { kind: 'redirect'; url: string }>;
   /** Stripe customer portal. In demo mode the app shows its own stand-in. */
   openPortal(memberId: string): Promise<{ kind: 'demo' } | { kind: 'redirect'; url: string }>;
+  /** Academy/Review member → Coaching (not offered in the portal: it can't check the place limit).
+   *  Charges the difference for the rest of the month now; the plan only changes if that payment works. */
+  upgradeToCoaching(member: Member): Promise<UpgradeResult>;
   joinWaitlist(memberId: string): Promise<void>;
   /** Admin: make Stripe's prices match Site settings (creates the plans that don't exist yet). */
   syncPrices(): Promise<'synced' | 'demo'>;
@@ -92,6 +97,10 @@ const demoPayments: PaymentsAdapter = {
   },
   async payOneOffQuestion() { return { kind: 'demo' }; },
   async openPortal() { return { kind: 'demo' }; },
+  async upgradeToCoaching(member) {
+    const r = demoWebhook.changeTier(member, 'coaching');
+    return r === 'upgraded' || r === 'coachingFull' ? r : 'notEligible';
+  },
   async joinWaitlist(memberId) { await db.joinWaitlist(memberId); },
   async syncPrices() { return 'demo'; },
 };
@@ -139,6 +148,20 @@ const stripePayments: PaymentsAdapter = {
     const r = await callApi('/api/portal', {});
     if (!r.data.url) throw new Error(`portal: ${r.data.error ?? r.status}`);
     return { kind: 'redirect', url: r.data.url };
+  },
+  async upgradeToCoaching() {
+    const { data } = await supabase!.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return 'notEligible';
+    const res = await fetch('/api/upgrade', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ tier: 'coaching' }),
+    });
+    const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (res.ok && out.ok) return 'upgraded';
+    if (out.error === 'paymentFailed' || out.error === 'coachingFull' || out.error === 'notEligible') return out.error;
+    throw new Error(`upgrade: ${res.status} ${out.error ?? ''}`);
   },
   async joinWaitlist(memberId) { await db.joinWaitlist(memberId); },
   async syncPrices() {
