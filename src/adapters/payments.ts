@@ -153,10 +153,10 @@ const stripePayments: PaymentsAdapter = {
     const { data } = await supabase!.auth.getSession();
     const token = data.session?.access_token;
     if (!token) return 'notEligible';
-    const res = await fetch('/api/upgrade', {
+    const res = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ tier: 'coaching' }),
+      body: JSON.stringify({ tier: 'coaching', upgrade: true }),
     });
     const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (res.ok && out.ok) return 'upgraded';
