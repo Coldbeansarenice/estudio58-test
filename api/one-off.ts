@@ -24,6 +24,20 @@ export async function POST(request: Request): Promise<Response> {
   // Tidy up questions this member started paying for but abandoned (older than a day).
   await admin().from('pending_questions').delete().eq('user_id', user.id).lt('created_at', new Date(Date.now() - 86_400_000).toISOString());
 
+  // Close any payment page this member still has open for an earlier question (a double click, another
+  // tab), so the same question can't be paid twice. Only unpaid pages are closed; a paid one is left alone
+  // (the webhook turns it into a request and removes it from pending_questions).
+  const { data: earlier } = await admin().from('pending_questions').select('id, stripe_session_id').eq('user_id', user.id);
+  for (const p of earlier ?? []) {
+    if (!p.stripe_session_id) continue;
+    try {
+      const old = await stripe().checkout.sessions.retrieve(p.stripe_session_id as string);
+      if (old.status !== 'open') continue;
+      await stripe().checkout.sessions.expire(old.id);
+      await admin().from('pending_questions').delete().eq('id', p.id);
+    } catch { /* already gone at Stripe: nothing to close */ }
+  }
+
   const { data: pending, error } = await admin().from('pending_questions').insert({
     user_id: user.id, lang, privacy: b.privacy === 'public' ? 'public' : 'private', subject, body: text,
     video_id: b.videoId && UUID.test(b.videoId) ? b.videoId : null,
