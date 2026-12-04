@@ -1,18 +1,20 @@
 <!-- Supabase → Authentication → Emails → "Confirm sign up" (Phase 7, after custom SMTP with Resend).
      Subject:  {{ if eq .Data.lang "es" }}Confirma tu correo de Estudio 58{{ else }}Confirm your email for Estudio 58{{ end }}
-     .Data.lang is set at sign-up from the site's language (and updated when the member changes it in My account). -->
+     .Data.lang is set at sign-up from the site's language (and updated when the member changes it in My account).
+     Links go to our own /auth/confirm page (src/pages/Auth.tsx, AuthConfirmPage), not to supabase.co,
+     so the button matches the sending domain. Paste only after that page is live. -->
 <div style="max-width:520px;margin:0 auto;padding:32px 20px;font-family:Helvetica,Arial,sans-serif;color:#111">
   <p style="font-weight:800;font-size:20px;letter-spacing:.04em;margin:0 0 24px">ESTUDIO 58</p>
   <div style="background:#fff;border-radius:6px;padding:24px;font-size:16px;line-height:1.5">
   {{ if eq .Data.lang "es" }}
     <p style="margin:0 0 14px">Hola:</p>
     <p style="margin:0 0 14px">Confirma tu dirección de correo para terminar de crear tu cuenta en Estudio 58.</p>
-    <p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F2B90F;color:#111;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px">Confirmar mi correo</a></p>
+    <p style="margin:22px 0"><a href="{{ .SiteURL }}/{{ if eq .Data.lang "es" }}es{{ else }}en{{ end }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup&amp;next={{ .RedirectTo }}" style="display:inline-block;background:#F2B90F;color:#111;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px">Confirmar mi correo</a></p>
     <p style="margin:0;font-size:13px;color:#666">Si no has creado una cuenta, ignora este correo.</p>
   {{ else }}
     <p style="margin:0 0 14px">Hi,</p>
     <p style="margin:0 0 14px">Confirm your email address to finish creating your Estudio 58 account.</p>
-    <p style="margin:22px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F2B90F;color:#111;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px">Confirm my email</a></p>
+    <p style="margin:22px 0"><a href="{{ .SiteURL }}/{{ if eq .Data.lang "es" }}es{{ else }}en{{ end }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup&amp;next={{ .RedirectTo }}" style="display:inline-block;background:#F2B90F;color:#111;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px">Confirm my email</a></p>
     <p style="margin:0;font-size:13px;color:#666">If you didn't create an account, you can ignore this email.</p>
   {{ end }}
   </div>

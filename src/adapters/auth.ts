@@ -27,6 +27,9 @@ export interface AuthAdapter {
   updatePassword(password: string): Promise<{ ok: true } | { ok: false; error: AuthError }>;
   /** Demo only: confirms the verification link. Supabase handles this itself. */
   confirmEmail(): Promise<void>;
+  /** Supabase: opens a link from a sign-up / reset email (…/auth/confirm?token_hash=…&type=…) and signs the
+   *  member in. The link points at our own domain, so emails never show a supabase.co address. */
+  verifyEmailLink?(tokenHash: string, type: string): Promise<boolean>;
   /** Demo only: the "View as" switcher. Not present in the real adapter. */
   demoSwitch?(memberId: string | null): void;
 }

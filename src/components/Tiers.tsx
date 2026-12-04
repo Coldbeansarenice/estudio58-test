@@ -25,6 +25,8 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
   const [confirm, setConfirm] = useState<TierId | null>(null);
   const [agree, setAgree] = useState(false);
   const [demoCheckout, setDemoCheckout] = useState<TierId | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
+  const [upgrading, setUpgrading] = useState(false);
 
   useEffect(() => {
     if (autoOpen && me && !current) { setConfirm(autoOpen); setAgree(false); }
@@ -59,6 +61,8 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
 
   const choose = (id: TierId) => {
     if (!me) { navigate(lp(lang, `/signup?tier=${id}`)); return; }
+    // Academy/Review → Coaching happens here (the portal doesn't offer Coaching: it can't check the places).
+    if (current && id === 'coaching' && (current === 'academy' || current === 'review')) { setUpgrade(true); return; }
     if (current) { navigate(lp(lang, '/account#subscription')); return; }
     setAgree(false);
     setConfirm(id);
@@ -82,6 +86,23 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
     if (!ok) { toast(t('membership.refused.coachingFull')); return; }
     toast(t('membership.welcome', { tier: tierName(tier) }));
     navigate(lp(lang, '/dashboard'));
+  };
+
+  const doUpgrade = async () => {
+    if (!me || upgrading) return;
+    setUpgrading(true);
+    let r;
+    try { r = await payments.upgradeToCoaching(me); } catch { setUpgrading(false); setUpgrade(false); toast(t('auth.errors.generic')); return; }
+    setUpgrading(false);
+    setUpgrade(false);
+    if (r === 'upgraded') {
+      toast(t('membership.upgrade.done'));
+      void db.reload();
+      // The webhook confirms the new plan a moment later; read it again so the page catches up.
+      window.setTimeout(() => void db.reload(), 4000);
+      return;
+    }
+    toast(t(r === 'paymentFailed' ? 'membership.upgrade.declined' : `membership.refused.${r}`));
   };
 
   const joinWaitlist = async () => {
@@ -137,7 +158,9 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
                   </button>
                 ) : (
                   <button className={`${i === 1 && !current ? 'btn-gold' : 'btn-ghost'} w-full`} onClick={() => choose(id)}>
-                    {current ? t('tiers.change') : t('tiers.choose', { tier: tierName(id) })}
+                    {current
+                      ? (id === 'coaching' && (current === 'academy' || current === 'review') ? t('membership.upgrade.cta', { tier: tierName(id) }) : t('tiers.change'))
+                      : t('tiers.choose', { tier: tierName(id) })}
                   </button>
                 )}
               </div>
@@ -156,6 +179,18 @@ export function TierCards({ autoOpen }: { autoOpen?: TierId | null }) {
               <span>{t('membership.agree')}</span>
             </label>
             <button className="btn-gold w-full" disabled={!agree} onClick={toPayment}>{t('membership.toPayment')}</button>
+          </div>
+        )}
+      </Modal>
+
+      <Modal open={upgrade} onClose={() => !upgrading && setUpgrade(false)} title={t('membership.upgrade.title')}>
+        {upgrade && current && (
+          <div className="space-y-4">
+            <p>{t('membership.upgrade.body', { from: tierName(current), tier: tierName('coaching'), price: money(s.prices.coaching, lang) })}</p>
+            <p className="text-sm text-muted">{t('membership.upgrade.note', { tier: tierName('coaching') })}</p>
+            <button className="btn-gold w-full" disabled={upgrading} onClick={doUpgrade}>
+              {upgrading ? t('membership.upgrade.working') : t('membership.upgrade.confirm', { tier: tierName('coaching') })}
+            </button>
           </div>
         )}
       </Modal>

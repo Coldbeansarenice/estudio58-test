@@ -8,7 +8,7 @@ import i18n, { detectLang, rememberLang } from './i18n';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ui';
 import { AboutPage, FaqPage, HomePage, LegalPage, MembershipPage, NotFoundPage } from './pages/Public';
-import { LoginPage, OnboardingPage, ResetPage, SignupPage } from './pages/Auth';
+import { AuthConfirmPage, LoginPage, OnboardingPage, ResetPage, SignupPage } from './pages/Auth';
 import { CoursePage, CoursesPage, DashboardPage, LibraryPage, VideoPage } from './pages/Member';
 import { AskPage } from './pages/Ask';
 import { AccountPage } from './pages/Account';
@@ -56,6 +56,7 @@ const routes: Route[] = [
   ['/:lang/login', () => <LoginPage />],
   ['/:lang/signup', () => <SignupPage />],
   ['/:lang/reset-password', () => <ResetPage />],
+  ['/:lang/auth/confirm', () => <AuthConfirmPage />],
   ['/:lang/onboarding', () => <Members allowNoPlan>{() => <OnboardingPage />}</Members>],
   ['/:lang/dashboard', () => <Members>{(me) => <DashboardPage me={me} />}</Members>],
   ['/:lang/library', () => <Members>{(me) => <LibraryPage me={me} />}</Members>],

@@ -1,22 +1,26 @@
 // POST /api/checkout  { tier, lang }  →  { url } of a Stripe Checkout page (monthly subscription).
+// POST /api/checkout  { tier: 'coaching', upgrade: true }  →  Academy/Review member moves up to Coaching
+//   (api/_lib/upgrade.ts; part of this function because the Hobby plan allows 12 server functions).
 // Access is NOT given here: only the Stripe webhook (api/stripe-webhook.ts) unlocks a plan.
 import {
   TIERS, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
   stripe, stripeConfigured, subscriptionOf, userFrom, type Tier,
 } from './_lib/server.js';
+import { upgradeToCoaching } from './_lib/upgrade.js';
 
 export async function POST(request: Request): Promise<Response> {
   if (!stripeConfigured()) return json(503, { error: 'not_configured' });
   const user = await userFrom(request);
   if (!user) return json(401, { error: 'notSignedIn' });
 
-  const body = (await request.json().catch(() => ({}))) as { tier?: string; lang?: string };
+  const body = (await request.json().catch(() => ({}))) as { tier?: string; lang?: string; upgrade?: boolean };
   const tier = body.tier as Tier;
   if (!TIERS.includes(tier)) return json(400, { error: 'bad_tier' });
   const lang = asLang(body.lang);
 
   if (await isAdmin(user.id)) return json(409, { error: 'alreadySubscribed' }); // admins already see everything
   const sub = await subscriptionOf(user.id);
+  if (body.upgrade) return tier === 'coaching' ? upgradeToCoaching(user, sub) : json(400, { error: 'bad_tier' });
   if (hasPaidAccess(sub)) return json(409, { error: 'alreadySubscribed' }); // plan changes go through the portal
 
   // HANDOFF.md section 5: refuse Coaching when the places are full, however the checkout was reached.

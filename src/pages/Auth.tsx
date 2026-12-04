@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, db, payments } from '../adapters';
 import { hasAccess } from '../lib/access';
@@ -230,6 +230,57 @@ export function OnboardingPage() {
           <button className="btn-gold flex-1" onClick={() => next(true)}>{t('onboarding.next')}</button>
         </div>
       </div>
+    </AuthShell>
+  );
+}
+
+/**
+ * …/auth/confirm?token_hash=…&type=signup|recovery|email_change&next=<where to go>
+ * Opened from the sign-up and reset emails (supabase/templates). Checks the one-time code with Supabase,
+ * signs the member in, then continues to `next` (only an address on this same site is accepted).
+ */
+export function AuthConfirmPage() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { navigate } = useRouter();
+  usePageMeta('meta.login', { title: t('auth.confirming'), index: false });
+  const [failed, setFailed] = useState(false);
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return; // React may run effects twice in development: a code works only once
+    done.current = true;
+    const search = window.location.search;
+    const params = new URLSearchParams(search);
+    const tokenHash = params.get('token_hash') ?? '';
+    const type = params.get('type') ?? '';
+    const fallback = type === 'recovery' ? '/reset-password?mode=update' : type === 'email_change' ? '/account' : '/onboarding';
+    let next = lp(lang, fallback);
+    // `next` is last in the link and may itself contain "?" (e.g. ?mode=update), so read everything after it.
+    const raw = search.split('next=')[1];
+    if (raw) {
+      try {
+        const u = new URL(decodeURIComponent(raw), window.location.origin);
+        if (u.origin === window.location.origin && u.pathname.startsWith('/')) next = u.pathname + u.search;
+      } catch { /* keep the fallback */ }
+    }
+    if (!auth.verifyEmailLink) { navigate(next, { replace: true }); return; }
+    void auth.verifyEmailLink(tokenHash, type).then((ok) => {
+      if (ok) navigate(next, { replace: true });
+      else setFailed(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <AuthShell title={failed ? t('auth.linkFailedTitle') : t('auth.confirming')}>
+      {failed ? (
+        <div className="space-y-4">
+          <p className="err" role="alert">{t('auth.linkFailed')}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn-gold" to={lp(lang, '/login')}>{t('auth.loginTitle')}</Link>
+            <Link className="btn-ghost" to={lp(lang, '/reset-password')}>{t('auth.forgot')}</Link>
+          </div>
+        </div>
+      ) : <p className="text-muted" role="status">{t('auth.confirmingBody')}</p>}
     </AuthShell>
   );
 }
