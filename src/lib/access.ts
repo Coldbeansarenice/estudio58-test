@@ -37,13 +37,6 @@ export function coachingFull(data: PlacesData, settings: SiteSettings): boolean 
 
 function startOfMonth(d = new Date()) { return new Date(d.getFullYear(), d.getMonth(), 1); }
 export function nextMonthStart(d = new Date()) { return new Date(d.getFullYear(), d.getMonth() + 1, 1); }
-function startOfWeek(d = new Date()) {
-  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const day = (x.getDay() + 6) % 7; // Monday = 0
-  x.setDate(x.getDate() - day);
-  return x;
-}
-export function nextWeekStart(d = new Date()) { const s = startOfWeek(d); s.setDate(s.getDate() + 7); return s; }
 
 export interface Allowance {
   allowed: boolean;
@@ -65,10 +58,11 @@ export function allowance(m: Member, type: RequestType, requests: AskRequest[], 
   if (!tier) return { allowed: false, limit: 0, used: 0, remaining: 0, resetsAt: null, oneOffAvailable: false };
   const lim = settings.limits[tier];
   if (type === 'call') {
-    const since = startOfWeek();
+    // One call a month (owner decision, Dec 2026). A declined call doesn't count.
+    const since = startOfMonth();
     const used = mine.filter((r) => new Date(r.createdAt) >= since && r.status !== 'declined').length;
-    const limit = lim.callsPerWeek;
-    return { allowed: limit > 0 && used < limit, limit, used, remaining: Math.max(0, limit - used), resetsAt: nextWeekStart(), oneOffAvailable: false };
+    const limit = lim.callsPerMonth ?? 0;
+    return { allowed: limit > 0 && used < limit, limit, used, remaining: Math.max(0, limit - used), resetsAt: nextMonthStart(), oneOffAvailable: false };
   }
   const since = startOfMonth();
   const used = mine.filter((r) => new Date(r.createdAt) >= since).length;
