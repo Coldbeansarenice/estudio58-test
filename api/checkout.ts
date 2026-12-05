@@ -3,7 +3,7 @@
 //   (api/_lib/upgrade.ts; part of this function because the Hobby plan allows 12 server functions).
 // Access is NOT given here: only the Stripe webhook (api/stripe-webhook.ts) unlocks a plan.
 import {
-  TIERS, createCheckout, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
+  TIERS, asLang, claimCoachingPlace, createCheckout, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, releaseCoachingPlace,
   stripe, stripeConfigured, subscriptionOf, userFrom, type Tier,
 } from './_lib/server.js';
 import { upgradeToCoaching } from './_lib/upgrade.js';
@@ -24,8 +24,13 @@ export async function POST(request: Request): Promise<Response> {
   if (hasPaidAccess(sub)) return json(409, { error: 'alreadySubscribed' }); // plan changes go through the portal
 
   // HANDOFF.md section 5: refuse Coaching when the places are full, however the checkout was reached.
-  if (tier === 'coaching' && (await coachingUsed(user.id)) >= (await settings()).coachingPlaces) {
-    return json(409, { error: 'coachingFull' });
+  // The place is held while the checkout page is open (it expires after 30 minutes), under a database lock.
+  const coaching = tier === 'coaching';
+  try {
+    if (coaching && !(await claimCoachingPlace(user.id, 32))) return json(409, { error: 'coachingFull' });
+  } catch {
+    console.error('[checkout] coaching hold failed');
+    return json(500, { error: 'checkout_failed' });
   }
 
   try {
@@ -41,6 +46,7 @@ export async function POST(request: Request): Promise<Response> {
       customer,
       client_reference_id: user.id,
       line_items: [{ price: await priceFor(tier), quantity: 1 }],
+      ...(coaching ? { expires_at: Math.floor(Date.now() / 1000) + 30 * 60 } : {}),
       subscription_data: { metadata: { user_id: user.id } },
       locale: lang,
       success_url: `${origin}/${lang}/membership?checkout=success`,
@@ -48,6 +54,7 @@ export async function POST(request: Request): Promise<Response> {
     }, lang, origin);
     return json(200, { url: session.url });
   } catch (e) {
+    if (coaching) await releaseCoachingPlace(user.id);
     console.error('[checkout]', (e as { type?: string })?.type ?? 'error');
     return json(500, { error: 'checkout_failed' });
   }
