@@ -22,9 +22,9 @@ function FileField({ label, accept, onFile, chosen }: { label: string; accept: s
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // same limit as the "media" storage bucket
 
-/** Thumbnail / cover picker: uploads straight away and shows what members will see. */
-function ImageField({ label, folder, value, hue, ratio, onChange }: {
-  label: string; folder: 'thumbnails' | 'covers'; value: string | null | undefined; hue: number; ratio?: string;
+/** Image picker (thumbnails, course covers, site photos): uploads straight away and shows what members will see. */
+export function ImageField({ label, folder, value, hue, ratio, onChange }: {
+  label: string; folder: 'thumbnails' | 'covers' | 'brand'; value: string | null | undefined; hue: number; ratio?: string;
   onChange: (path: string | null) => void;
 }) {
   const { t } = useTranslation();

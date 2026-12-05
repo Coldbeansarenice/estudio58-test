@@ -85,5 +85,3 @@ export function Link({ to, replace, onClick, children, ...rest }: LinkProps) {
     </a>
   );
 }
-
-export const routerMode = MODE;

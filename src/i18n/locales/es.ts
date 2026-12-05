@@ -290,7 +290,7 @@ const es: Resource = {
       noCards: 'Los datos de las tarjetas nunca se guardan ni se muestran aquí. Los guarda Stripe.',
     },
     settings: {
-      brand: 'Logo e imágenes', logo: 'Logo', hero: 'Imagen principal de inicio', portrait: 'Retrato de Jean',
+      brand: 'Fotos', hero: 'Foto de la página de inicio (horizontal)', portrait: 'Retrato de Jean (vertical)', photosHint: 'Se muestran en las páginas de inicio y Sobre Jean. Pulsa Guardar para publicar una foto nueva.',
       texts: 'Textos', headline: 'Titular de inicio', bio: 'Biografía', philosophy: 'Filosofía de entrenamiento',
       achievements: 'Logros', achievementsNote: 'Solo resultados reales. Nunca añadir ni exagerar.',
       social: 'Enlaces', instagram: 'Enlace de Instagram', ibjjf: 'Enlace del perfil IBJJF',

@@ -9,9 +9,11 @@ import { Tricolour, usePageMeta } from '../components/ui';
 import { TIERS, type TierId } from '../types';
 import { money } from '../lib/format';
 
-/** Placeholder for real sports photography. Never presented as Jean. */
-function PhotoPlaceholder({ className = '', label }: { className?: string; label: string }) {
+/** A photo uploaded in Site settings, or a drawn placeholder (never presented as Jean). */
+function PhotoPlaceholder({ className = '', label, path }: { className?: string; label: string; path?: string | null }) {
   const { t } = useTranslation();
+  const src = db.imageUrl(path);
+  if (src) return <img src={src} alt="Jean Maltese" decoding="async" className={`object-cover ${className}`} />;
   return (
     <div className={`relative overflow-hidden bg-[#0f0f0f] ${className}`} role="img" aria-label={`${label}. ${t('demo.notJean')}`}>
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -25,9 +27,11 @@ function PhotoPlaceholder({ className = '', label }: { className?: string; label
         <path d="M0 230 L400 190 L400 300 L0 300Z" fill="#121212" />
         <path d="M60 228 L340 194" stroke="#F2B90F" strokeOpacity=".35" strokeWidth="1.5" />
       </svg>
-      <span className="absolute bottom-3 right-3 rounded-[2px] border border-line bg-black/70 px-2 py-1 text-[11px] text-muted">
-        {label} · {t('demo.notJean')}
-      </span>
+      {db.mode === 'demo' && (
+        <span className="absolute bottom-3 right-3 rounded-[2px] border border-line bg-black/70 px-2 py-1 text-[11px] text-muted">
+          {label} · {t('demo.notJean')}
+        </span>
+      )}
     </div>
   );
 }
@@ -80,7 +84,7 @@ export function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
-        <PhotoPlaceholder className="absolute inset-0 -z-10" label={t('demo.placeholderPhoto')} />
+        <PhotoPlaceholder className="absolute inset-0 -z-10 h-full w-full" label={t('demo.placeholderPhoto')} path={data.settings.heroImageName} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
         <div className="wrap flex min-h-[78dvh] flex-col justify-end pb-12 pt-24 sm:min-h-[70vh] sm:pb-16">
           <h1 className="max-w-4xl text-[clamp(44px,11vw,104px)] font-extrabold leading-[0.92]">
@@ -131,7 +135,7 @@ export function HomePage() {
       </section>
 
       <section className="wrap grid items-center gap-8 py-14 md:grid-cols-2">
-        <PhotoPlaceholder className="aspect-[4/5] rounded-[6px] border border-line" label={t('about.portrait')} />
+        <PhotoPlaceholder className="aspect-[4/5] w-full rounded-[6px] border border-line" label={t('about.portrait')} path={data.settings.portraitName} />
         <div>
           <h2 className="text-[40px] font-extrabold">{t('home.aboutTitle')}</h2>
           <p className="mt-2 text-muted">{t('about.sub')}</p>
@@ -140,13 +144,13 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="wrap py-14">
+      {data.settings.faq.length > 0 && <section className="wrap py-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-[40px] font-extrabold">{t('home.faqTitle')}</h2>
           <Link to={lp(lang, '/faq')} className="text-sm text-muted hover:text-gold">{t('home.faqAll')} →</Link>
         </div>
         <FaqList limit={4} />
-      </section>
+      </section>}
     </>
   );
 }
@@ -160,7 +164,7 @@ export function AboutPage() {
   return (
     <div className="wrap py-10 sm:py-14">
       <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12">
-        <PhotoPlaceholder className="aspect-[4/5] rounded-[6px] border border-line" label={t('about.portrait')} />
+        <PhotoPlaceholder className="aspect-[4/5] w-full rounded-[6px] border border-line" label={t('about.portrait')} path={data.settings.portraitName} />
         <div>
           <h1 className="text-[clamp(48px,9vw,84px)] font-extrabold">{t('about.title')}</h1>
           <Tricolour className="mt-3 max-w-[120px]" />

@@ -5,7 +5,7 @@ import { Link } from '../lib/router';
 import { lp, useLang, type LocalVideo } from '../lib/content';
 import { clock } from '../lib/format';
 import { db } from '../adapters';
-import type { Lang, Progress } from '../types';
+import type { Progress } from '../types';
 
 export const Tricolour = ({ className = '' }: { className?: string }) => (
   <span className={`tricolour ${className}`} aria-hidden="true"><i /><i /><i /></span>
@@ -155,7 +155,7 @@ export function Thumb({ hue, label, className = '', ratio = 'aspect-video', src 
         <path d="M18 64 l10 -26 l9 8 l9 -16" stroke="#F2B90F" strokeOpacity=".55" strokeWidth="1.4" fill="none" />
       </svg>
       {label && <span className="absolute bottom-2 left-2 right-10 truncate font-display text-[13px] font-semibold uppercase tracking-wide text-fg/85">{label}</span>}
-      <span className="absolute right-1.5 top-1.5 rounded-[2px] bg-black/60 px-1 text-[10px] font-semibold uppercase tracking-wider text-gold">{t('demo.thumb')}</span>
+      {db.mode === 'demo' && <span className="absolute right-1.5 top-1.5 rounded-[2px] bg-black/60 px-1 text-[10px] font-semibold uppercase tracking-wider text-gold">{t('demo.thumb')}</span>}
     </div>
   );
 }
@@ -207,5 +207,3 @@ export function BookmarkButton({ memberId, videoId, saved }: { memberId: string;
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-[6px] border border-dashed border-line px-4 py-8 text-center text-sm text-muted">{children}</div>;
 }
-
-export function langName(t: (k: string) => string, l: Lang) { return t(`lang.${l}`); }

@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/
+Disallow: /en/admin
+Disallow: /es/admin
+Disallow: /en/account
+Disallow: /es/account
+
+Sitemap: https://estudio58bjj.com/sitemap.xml

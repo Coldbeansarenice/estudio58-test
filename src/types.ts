@@ -166,7 +166,6 @@ export interface SiteSettings {
   heroHeadline: Localized;
   announcement: Localized | null;
   faq: FaqItem[];
-  logoName: string | null;
   heroImageName: string | null;
   portraitName: string | null;
 }
