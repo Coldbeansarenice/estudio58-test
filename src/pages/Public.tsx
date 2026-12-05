@@ -252,9 +252,11 @@ export function LegalPage({ doc }: { doc: 'terms' | 'privacy' | 'cancellation' }
   return (
     <div className="wrap max-w-3xl py-10 sm:py-14">
       <h1 className="text-[clamp(40px,8vw,64px)] font-extrabold">{t(`legal.${doc}.title`)}</h1>
-      <p className="mt-4 rounded-[4px] border border-gold/40 bg-gold/[0.06] p-3 text-sm">{t('legal.placeholder')}</p>
+      <p className="mt-4 text-sm text-muted">{t('legal.placeholder')}</p>
       <div className="mt-6 space-y-4">
-        {(t(`legal.${doc}.body`, { returnObjects: true }) as unknown as string[]).map((p) => <p key={p}>{p}</p>)}
+        {(t(`legal.${doc}.body`, { returnObjects: true }) as unknown as string[]).map((p) => (
+          p.startsWith('## ') ? <h2 key={p} className="!mt-8 text-2xl font-bold">{p.slice(3)}</h2> : <p key={p}>{p}</p>
+        ))}
       </div>
     </div>
   );
