@@ -146,6 +146,8 @@ function Header() {
               <NavLink to={L('/library')}>{t('nav.library')}</NavLink>
               <NavLink to={L('/courses')}>{t('nav.courses')}</NavLink>
               <NavLink to={L('/ask')}>{t('nav.ask')}</NavLink>
+              {/* Members compare plans and upgrade to Coaching there (Stripe's portal doesn't offer Coaching). */}
+              {me?.role !== 'admin' && <NavLink to={L('/membership')}>{t('nav.membership')}</NavLink>}
               {me?.role === 'admin' && <NavLink to={L('/admin')}>{t('nav.admin')}</NavLink>}
             </>
           ) : (
