@@ -76,12 +76,19 @@ export async function settings(): Promise<{ prices: Record<Tier | 'oneOffQuestio
 }
 
 /** Coaching places taken (active or in the payment retry period), not counting admins. */
-export async function coachingUsed(excludeUserId?: string) {
-  const { data: subs } = await admin().from('subscriptions').select('user_id')
-    .eq('tier', 'coaching').in('status', ['active', 'past_due']);
-  const { data: admins } = await admin().from('user_roles').select('user_id').eq('role', 'admin');
-  const adminIds = new Set((admins ?? []).map((a) => a.user_id as string));
-  return (subs ?? []).filter((s) => !adminIds.has(s.user_id as string) && s.user_id !== excludeUserId).length;
+/**
+ * Claims a Coaching place for this member for a few minutes (public.claim_coaching_place, under a database
+ * lock), so two people checking out at the same moment can never both take the last place. False = full.
+ * The hold ends when it expires or when the webhook sees the member's Coaching plan.
+ */
+export async function claimCoachingPlace(userId: string, minutes: number): Promise<boolean> {
+  const { data, error } = await admin().rpc('claim_coaching_place', { p_user: userId, p_minutes: minutes });
+  if (error) throw new Error(`coaching hold: ${error.code}`);
+  return data === true;
+}
+
+export async function releaseCoachingPlace(userId: string) {
+  await admin().from('coaching_holds').delete().eq('user_id', userId);
 }
 
 /** Stripe customer for this member, created once and remembered in subscriptions.stripe_customer_id. */

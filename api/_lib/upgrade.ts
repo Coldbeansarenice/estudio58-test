@@ -7,7 +7,7 @@
 // what they had. The Stripe webhook then updates the database (and sends the emails) as usual.
 import type Stripe from 'stripe';
 import type { User } from '@supabase/supabase-js';
-import { coachingUsed, isAdmin, json, priceFor, settings, stripe, type SubRow } from './server.js';
+import { claimCoachingPlace, isAdmin, json, priceFor, releaseCoachingPlace, stripe, type SubRow } from './server.js';
 
 export async function upgradeToCoaching(user: User, sub: SubRow | null): Promise<Response> {
   if (await isAdmin(user.id)) return json(409, { error: 'notEligible' });
@@ -15,7 +15,15 @@ export async function upgradeToCoaching(user: User, sub: SubRow | null): Promise
   if (!sub?.stripe_subscription_id || sub.status !== 'active' || (sub.tier !== 'academy' && sub.tier !== 'review')) {
     return json(409, { error: 'notEligible' });
   }
-  if ((await coachingUsed(user.id)) >= (await settings()).coachingPlaces) return json(409, { error: 'coachingFull' });
+  // Hold the place while Stripe charges (database lock: two upgrades can't both take the last place).
+  // On success the hold simply expires; the webhook records the Coaching plan within seconds.
+  try {
+    if (!(await claimCoachingPlace(user.id, 5))) return json(409, { error: 'coachingFull' });
+  } catch {
+    console.error('[upgrade] coaching hold failed');
+    return json(500, { error: 'upgrade_failed' });
+  }
+  const release = () => releaseCoachingPlace(user.id);
   try {
     const s = stripe();
     let current = await s.subscriptions.retrieve(sub.stripe_subscription_id);
@@ -26,14 +34,14 @@ export async function upgradeToCoaching(user: User, sub: SubRow | null): Promise
       current = await s.subscriptions.retrieve(sub.stripe_subscription_id);
     }
     const item = current.items.data[0];
-    if (!item) return json(409, { error: 'notEligible' });
+    if (!item) { await release(); return json(409, { error: 'notEligible' }); }
 
     const updated: Stripe.Subscription = await s.subscriptions.update(current.id, {
       items: [{ id: item.id, price: await priceFor('coaching') }],
       proration_behavior: 'always_invoice', // charge the difference now
       payment_behavior: 'pending_if_incomplete', // ...and only switch the plan if that payment succeeds
     });
-    if (updated.pending_update) return json(402, { error: 'paymentFailed' });
+    if (updated.pending_update) { await release(); return json(402, { error: 'paymentFailed' }); }
 
     // Upgrading means staying: undo a cancellation that was waiting for the end of the month.
     if (updated.cancel_at_period_end || updated.cancel_at) {
@@ -41,6 +49,7 @@ export async function upgradeToCoaching(user: User, sub: SubRow | null): Promise
     }
     return json(200, { ok: true });
   } catch (e) {
+    await release();
     const err = e as { type?: string; code?: string };
     // A card error on the immediate charge: the plan stays as it was.
     if (err.type === 'StripeCardError') return json(402, { error: 'paymentFailed' });

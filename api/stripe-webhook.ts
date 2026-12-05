@@ -6,7 +6,7 @@
 //   checkout.session.completed, customer.subscription.created, customer.subscription.updated,
 //   customer.subscription.deleted, invoice.payment_failed, invoice.paid
 import type Stripe from 'stripe';
-import { admin, json, stripe, tierOfPrice, webhookSecret, type Tier } from './_lib/server.js';
+import { admin, json, releaseCoachingPlace, stripe, tierOfPrice, webhookSecret, type Tier } from './_lib/server.js';
 import { memberOf, sendOnce, sendRequestEmails, setOrigin } from './_lib/email.js';
 
 const TIER_NAMES: Record<Tier, { en: string; es: string }> = {
@@ -74,6 +74,8 @@ async function syncSubscription(subscriptionId: string) {
 
   // Emails (Phase 7; nothing is sent until Resend is set up). Once per subscription / per invoice.
   const tier = ended ? null : tierOfPrice(item?.price);
+  // The member's Coaching place is now counted from this table: the short checkout hold isn't needed.
+  if (tier === 'coaching') await releaseCoachingPlace(userId);
   if (status === 'active' && tier) {
     const m = await memberOf(userId);
     await sendOnce('welcome', sub.id, m.email, m.lang, { name: m.name, tier: TIER_NAMES[tier][m.lang] });
