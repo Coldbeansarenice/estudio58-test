@@ -43,7 +43,7 @@ export interface DatabaseAdapter {
   saveSettings(patch: Partial<SiteSettings>): Promise<void>;
   inviteFromWaitlist(memberId: string): Promise<void>;
   /** Admin: store a thumbnail or cover image. Returns what to save in thumbnailName / coverPath. */
-  uploadImage(file: File, folder: 'thumbnails' | 'covers'): Promise<string>;
+  uploadImage(file: File, folder: 'thumbnails' | 'covers' | 'brand'): Promise<string>;
   /** Link to show a stored image, or null to draw the placeholder. */
   imageUrl(path: string | null | undefined): string | null;
   /** Fetch fresh data (e.g. while waiting for Stripe to confirm a payment). */
