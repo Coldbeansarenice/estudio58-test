@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Estudio 58 — bilingual online no-gi BJJ academy by Jean Maltese. Phase 3: Supabase database and logins (demo mode without keys).",
+  "description": "Estudio 58: bilingual online no-gi BJJ academy by Jean Maltese (React + Vite, Supabase, Stripe, Mux, Resend; demo mode without keys).",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc -b && vite build",
