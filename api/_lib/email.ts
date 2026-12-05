@@ -18,7 +18,7 @@ type Lang = 'en' | 'es';
 export type EmailKind =
   | 'requestReceived' | 'requestOwner' | 'reply'
   | 'waitlistOwner' | 'waitlistInvite'
-  | 'welcome' | 'paymentFailed';
+  | 'welcome' | 'paymentFailed' | 'upgradeFailed';
 
 export const emailConfigured = () => !!(env('RESEND_API_KEY') && plain('EMAIL_FROM'));
 export const ownerEmail = () => env('OWNER_EMAIL');
@@ -67,6 +67,10 @@ function content(kind: EmailKind, lang: Lang, v: Record<string, string>): Conten
       return es
         ? { subject: 'El pago de Estudio 58 ha fallado', lines: [hi, 'No hemos podido cobrar tu membresía. Stripe lo volverá a intentar en los próximos días y, mientras tanto, mantienes el acceso.', 'Para evitar perderlo, actualiza tu tarjeta en Mi cuenta → Gestionar suscripción.'], button: { label: 'Actualizar mi tarjeta', path: '/es/account' } }
         : { subject: 'Your Estudio 58 payment failed', lines: [hi, "We couldn't take your membership payment. Stripe will try again over the next few days, and you keep access in the meantime.", 'To avoid losing access, update your card in My account → Manage subscription.'], button: { label: 'Update my card', path: '/en/account' } };
+    case 'upgradeFailed':
+      return es
+        ? { subject: 'No se ha podido mejorar tu plan de Estudio 58', lines: [hi, 'Tu banco ha rechazado el pago para pasar a Entrenamiento, así que no se te ha cobrado nada y tu plan sigue igual.', 'Si quieres intentarlo de nuevo, actualiza tu tarjeta en Mi cuenta → Gestionar suscripción y vuelve a pulsar «Pasar a Entrenamiento».'], button: { label: 'Ir a Mi cuenta', path: '/es/account' } }
+        : { subject: "Your Estudio 58 upgrade didn't go through", lines: [hi, 'Your bank declined the payment to move to Coaching, so nothing was charged and your plan is unchanged.', 'To try again, update your card in My account → Manage subscription, then press "Upgrade to Coaching" again.'], button: { label: 'Go to My account', path: '/en/account' } };
   }
 }
 
