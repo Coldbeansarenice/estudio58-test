@@ -110,6 +110,12 @@ export function AccountPage({ me }: { me: Member }) {
         <div className="mt-4 flex flex-wrap gap-2">
           {me.subscription.tier ? <button className="btn-gold" onClick={openPortal}>{t('account.manage')}</button>
             : me.role !== 'admin' && <Link className="btn-gold" to={lp(lang, '/membership')}>{t('account.choose')}</Link>}
+          {/* Coaching isn't in Stripe's portal (it can't check the places): the upgrade is on the Membership page. */}
+          {me.role !== 'admin' && me.subscription.tier && (
+            (me.subscription.tier === 'academy' || me.subscription.tier === 'review') && me.subscription.status === 'active'
+              ? <Link className="btn-ghost" to={lp(lang, '/membership')}>{t('membership.upgrade.cta', { tier: t('tiers.coaching.name') })}</Link>
+              : <Link className="btn-ghost" to={lp(lang, '/membership')}>{t('account.plans')}</Link>
+          )}
           {me.subscription.status === 'paused' && <span className="self-center text-sm text-error">{t('auth.paused')}</span>}
         </div>
       </section>

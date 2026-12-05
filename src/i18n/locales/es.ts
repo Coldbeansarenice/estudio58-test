@@ -228,7 +228,7 @@ const es: Resource = {
       paused: 'En pausa hasta que se resuelva el pago', canceled: 'Cancelada',
     },
     renews: 'Se renueva el {{date}}', ends: 'El acceso termina el {{date}}', pending: 'Cambia a {{tier}} el {{date}}',
-    manage: 'Gestionar suscripción', choose: 'Elige un plan', savedVideos: 'Vídeos guardados', progress: 'Progreso en cursos',
+    plans: 'Ver planes', manage: 'Gestionar suscripción', choose: 'Elige un plan', savedVideos: 'Vídeos guardados', progress: 'Progreso en cursos',
     requests: 'Mis solicitudes', data: 'Tus datos', export: 'Pedir una copia de mis datos',
     exportSent: 'Solicitud anotada. En la web real recibirás el archivo por correo.',
     deleteAccount: 'Eliminar cuenta', deleteBody: 'Esto borra tu perfil, tu progreso, tus vídeos guardados y tus solicitudes. Si tu plan está activo, cancélalo primero.',

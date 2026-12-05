@@ -225,7 +225,7 @@ const en = {
       paused: 'Paused until the payment is fixed', canceled: 'Cancelled',
     },
     renews: 'Renews on {{date}}', ends: 'Access ends on {{date}}', pending: 'Changes to {{tier}} on {{date}}',
-    manage: 'Manage subscription', choose: 'Choose a plan', savedVideos: 'Saved videos', progress: 'Course progress',
+    plans: 'See plans', manage: 'Manage subscription', choose: 'Choose a plan', savedVideos: 'Saved videos', progress: 'Course progress',
     requests: 'My requests', data: 'Your data', export: 'Request a copy of my data',
     exportSent: 'Request noted. On the real site you get the file by email.',
     deleteAccount: 'Delete account', deleteBody: 'This removes your profile, progress, saved videos and requests. Cancel your plan first if it is active.',
