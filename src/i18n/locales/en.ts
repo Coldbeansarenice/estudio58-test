@@ -287,7 +287,7 @@ const en = {
       noCards: 'Card details are never stored or shown here. Stripe keeps them.',
     },
     settings: {
-      brand: 'Logo and images', logo: 'Logo', hero: 'Home hero image', portrait: 'Portrait of Jean',
+      brand: 'Photos', hero: 'Home page photo (wide)', portrait: 'Portrait of Jean (upright)', photosHint: 'Shown on the home and About pages. Press Save to publish a new photo.',
       texts: 'Texts', headline: 'Home headline', bio: 'Bio', philosophy: 'Training philosophy',
       achievements: 'Achievements', achievementsNote: 'Only real results. Never add or embellish.',
       social: 'Links', instagram: 'Instagram link', ibjjf: 'IBJJF profile link',
