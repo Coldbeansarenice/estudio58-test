@@ -149,7 +149,7 @@ export interface FaqItem {
 export interface TierLimits {
   questionsPerMonth: number;
   reviewsPerMonth: number;
-  callsPerWeek: number;
+  callsPerMonth: number;
 }
 
 export interface SiteSettings {
