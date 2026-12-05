@@ -2,7 +2,7 @@
 // For Academy members, whose plan has no Ask JLM questions included. The question waits in
 // pending_questions; the Stripe webhook creates the real request only after the payment succeeds.
 import {
-  admin, asLang, customerFor, hasPaidAccess, json, originOf, priceFor, stripe, stripeConfigured, subscriptionOf, userFrom,
+  admin, asLang, createCheckout, customerFor, hasPaidAccess, json, originOf, priceFor, stripe, stripeConfigured, subscriptionOf, userFrom,
 } from './_lib/server.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -46,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const origin = originOf(request);
-    const session = await stripe().checkout.sessions.create({
+    const session = await createCheckout({
       mode: 'payment',
       customer: await customerFor(user, sub),
       client_reference_id: user.id,
@@ -56,7 +56,7 @@ export async function POST(request: Request): Promise<Response> {
       locale: lang,
       success_url: `${origin}/${lang}/ask?tab=mine&paid=1`,
       cancel_url: `${origin}/${lang}/ask`,
-    });
+    }, lang, origin);
     await admin().from('pending_questions').update({ stripe_session_id: session.id }).eq('id', pending.id);
     return json(200, { url: session.url });
   } catch (e) {

@@ -88,6 +88,24 @@ export function AccountPage({ me }: { me: Member }) {
     if (prefLang !== lang) { rememberLang(prefLang); navigate(lp(prefLang, '/account'), { replace: true }); }
   };
 
+  // GDPR right of access: everything the site holds about this member, as a file they download straight away.
+  const exportData = () => {
+    const file = {
+      exportedAt: new Date().toISOString(),
+      account: { ...me, isDemo: undefined },
+      progress: data.progress[me.id] ?? {},
+      savedVideos: data.bookmarks[me.id] ?? [],
+      requests: data.requests.filter((r) => r.memberId === me.id),
+      coachingWaitlist: data.waitlist.filter((w) => w.memberId === me.id),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `estudio58-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t('account.exportSent'));
+  };
+
   const openPortal = async () => {
     let r;
     try { r = await payments.openPortal(me.id); } catch { toast(t('auth.errors.generic')); return; }
@@ -182,7 +200,7 @@ export function AccountPage({ me }: { me: Member }) {
       <section className="border-t border-line pt-8">
         <h2 className="mb-3 text-2xl font-bold">{t('account.data')}</h2>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost" onClick={() => toast(t('account.exportSent'))}>{t('account.export')}</button>
+          <button className="btn-ghost" onClick={exportData}>{t('account.export')}</button>
           <button className="btn-danger" onClick={() => { setDelText(''); setDel(true); }}>{t('account.deleteAccount')}</button>
         </div>
       </section>
@@ -193,7 +211,7 @@ export function AccountPage({ me }: { me: Member }) {
         <div className="mt-4">
           <Field label={t('account.deleteConfirm')}>{(id) => <input id={id} className="input" value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" />}</Field>
         </div>
-        <button className="btn-danger mt-4 w-full" disabled={delText.trim().toUpperCase() !== word || (access && !me.subscription.cancelAtPeriodEnd && me.role !== 'admin')}
+        <button className="btn-danger mt-4 w-full" disabled={delText.trim().toUpperCase() !== word}
           onClick={async () => {
             try { await db.deleteAccount(me.id); } catch { toast(t('auth.errors.generic')); return; }
             setDel(false); navigate(lp(lang, ''));

@@ -48,7 +48,7 @@ export function LoginPage() {
     const res = await auth.signIn({ email: emailV, password: pw });
     if (!res.ok) { setErr(t(`auth.errors.${res.error}`)); return; }
     const next = query.get('next');
-    const target = next && next.startsWith('/') ? next : lp(res.member.lang, res.member.role === 'admin' ? '/admin' : hasAccess(res.member) ? '/dashboard' : '/membership');
+    const target = next && /^\/(?![/\\])/.test(next) ? next : lp(res.member.lang, res.member.role === 'admin' ? '/admin' : hasAccess(res.member) ? '/dashboard' : '/membership');
     navigate(target.replace(/^\/(en|es)/, `/${res.member.lang}`));
   };
   return (
