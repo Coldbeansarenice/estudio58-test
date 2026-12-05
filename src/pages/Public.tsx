@@ -199,7 +199,7 @@ export function MembershipPage() {
     [t('membership.rows.library'), () => '✓'],
     [t('membership.rows.questions'), (id) => (id === 'academy' ? t('membership.perQuestion', { price: money(s.prices.oneOffQuestion, lang) }) : String(s.limits[id].questionsPerMonth))],
     [t('membership.rows.reviews'), (id) => (s.limits[id].reviewsPerMonth ? String(s.limits[id].reviewsPerMonth) : '—')],
-    [t('membership.rows.calls'), (id) => (s.limits[id].callsPerWeek ? t('membership.callValue') : '—')],
+    [t('membership.rows.calls'), (id) => (s.limits[id].callsPerMonth ? t('membership.callValue') : '—')],
   ];
   return (
     <div className="wrap py-10 sm:py-14">

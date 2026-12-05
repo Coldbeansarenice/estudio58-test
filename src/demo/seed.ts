@@ -163,7 +163,7 @@ export const seedRequests: AskRequest[] = [
   { id: 'r2', memberId: 'm-review', type: 'review', lang: 'en', privacy: 'private', publicApproved: false, status: 'in_progress', isDemo: true,
     subject: 'Regional final, 6 minutes', body: 'I lost on an advantage. I think I stalled on top.', link: 'https://youtu.be/demo-unlisted', createdAt: daysAgo(1), replies: [] },
   { id: 'r3', memberId: 'm-coaching', type: 'call', lang: 'es', privacy: 'private', publicApproved: false, status: 'new', isDemo: true,
-    subject: 'Llamada semanal', body: 'Quiero preparar el europeo. Prefiero por la tarde.', preferredTime: 'Martes 18:00', createdAt: daysAgo(0), replies: [] },
+    subject: 'Llamada mensual', body: 'Quiero preparar el europeo. Prefiero por la tarde.', preferredTime: 'Martes 18:00', createdAt: daysAgo(0), replies: [] },
   { id: 'r4', memberId: 'm-coaching', type: 'question', lang: 'es', privacy: 'public', publicApproved: true, status: 'answered', isDemo: true,
     subject: 'Heel hook: ¿qué mano va arriba?', body: 'Siempre me confundo con la posición de las manos al finalizar.', videoId: 'v-heel-3', createdAt: daysAgo(9),
     replies: [{ id: 'rp2', kind: 'text', body: 'La mano del lado del talón va por debajo y la otra la agarra por encima. Gira con el cuerpo, no con los brazos.', createdAt: daysAgo(8) }] },
@@ -201,11 +201,11 @@ export const seedNotices: Notice[] = [
 export const seedWaitlist: WaitlistEntry[] = [];
 
 export const seedSettings: SiteSettings = {
-  prices: { academy: 1000, review: 3500, coaching: 7000, oneOffQuestion: 1799 },
+  prices: { academy: 1000, review: 3500, coaching: 10000, oneOffQuestion: 1799 },
   limits: {
-    academy: { questionsPerMonth: 0, reviewsPerMonth: 0, callsPerWeek: 0 },
-    review: { questionsPerMonth: 2, reviewsPerMonth: 2, callsPerWeek: 0 },
-    coaching: { questionsPerMonth: 5, reviewsPerMonth: 5, callsPerWeek: 1 },
+    academy: { questionsPerMonth: 0, reviewsPerMonth: 0, callsPerMonth: 0 },
+    review: { questionsPerMonth: 2, reviewsPerMonth: 2, callsPerMonth: 0 },
+    coaching: { questionsPerMonth: 5, reviewsPerMonth: 5, callsPerMonth: 1 },
   },
   coachingPlaces: 10,
   travelMode: false,

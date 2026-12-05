@@ -70,7 +70,7 @@ export async function settings(): Promise<{ prices: Record<Tier | 'oneOffQuestio
   const { data } = await admin().from('site_settings').select('data').eq('id', 1).single();
   const d = (data?.data ?? {}) as { prices?: Record<string, number>; coachingPlaces?: number };
   return {
-    prices: { academy: 1000, review: 3500, coaching: 7000, oneOffQuestion: 1799, ...(d.prices ?? {}) },
+    prices: { academy: 1000, review: 3500, coaching: 10000, oneOffQuestion: 1799, ...(d.prices ?? {}) },
     coachingPlaces: typeof d.coachingPlaces === 'number' ? d.coachingPlaces : 10,
   };
 }

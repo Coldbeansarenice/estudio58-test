@@ -63,7 +63,7 @@ function NewRequest({ me }: { me: Member }) {
     if (type === 'private' || a.limit === null) return null;
     if (a.limit === 0) return oneOff ? t('ask.oneOff', { price: money(s.prices.oneOffQuestion, lang) }) : t('ask.notIncluded');
     const date = a.resetsAt ? longDate(a.resetsAt, lang) : '';
-    if (type === 'call') return a.allowed ? t('ask.leftWeek', { left: a.remaining, limit: a.limit, date }) : t('ask.reachedWeek', { date });
+    if (type === 'call') return a.allowed ? t('ask.leftCall', { left: a.remaining, limit: a.limit, date }) : t('ask.reachedCall', { date });
     return a.allowed ? t('ask.left', { left: a.remaining, limit: a.limit, date }) : t('ask.reached', { limit: a.limit, date });
   };
 
@@ -73,6 +73,8 @@ function NewRequest({ me }: { me: Member }) {
     if (!subject.trim()) errs.subject = t('auth.errors.required');
     if (!body.trim()) errs.body = t('auth.errors.required');
     if (type === 'review' && !/^https:\/\/\S+\.\S+/.test(link.trim())) errs.link = t('ask.linkInvalid');
+    // Jean reviews the parts the member points to: at least one timestamp such as 2:15 or 1:02:30.
+    if (type === 'review' && !/\b\d{1,2}:\d{2}\b/.test(body)) errs.body = t('ask.timestampMissing');
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const input = {
@@ -129,7 +131,8 @@ function NewRequest({ me }: { me: Member }) {
           {type === 'call' && (
             <Field label={t('ask.preferredTime')} hint={t('ask.callNote')} optional>{(id) => <input id={id} className="input" value={time} onChange={(e) => setTime(e.target.value)} />}</Field>
           )}
-          <Field label={type === 'question' ? t('ask.bodyQuestion') : t('ask.body')} error={errors.body} hint={type === 'private' ? t('ask.privateNote') : undefined}>
+          <Field label={type === 'question' ? t('ask.bodyQuestion') : type === 'review' ? t('ask.bodyReview') : t('ask.body')} error={errors.body}
+            hint={type === 'private' ? t('ask.privateNote') : type === 'review' ? t('ask.bodyReviewHint') : undefined}>
             {(id) => <textarea id={id} className="input" rows={5} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} />}
           </Field>
           {canChoosePrivacy && (
