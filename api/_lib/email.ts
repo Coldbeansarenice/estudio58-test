@@ -29,7 +29,7 @@ export function setOrigin(request: Request) {
   if (siteOrigin) return;
   try { siteOrigin = new URL(request.url).origin; } catch { /* ignore */ }
 }
-const site = () => (plain('SITE_URL') || siteOrigin || 'https://estudio58-test.vercel.app').replace(/\/+$/, '');
+const site = () => (plain('SITE_URL') || siteOrigin || 'https://estudio58bjj.com').replace(/\/+$/, '');
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
