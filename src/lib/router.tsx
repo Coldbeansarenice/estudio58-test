@@ -47,7 +47,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 export function useRouter() {
   const ctx = useContext(RouterCtx);
   if (!ctx) throw new Error('useRouter outside RouterProvider');
-  const [pathname, search = ''] = ctx.path.split('?');
+  // In-app links may end in "#section" (e.g. /en/account#subscription): the page is matched without it.
+  const [pathname, search = ''] = ctx.path.split('#')[0].split('?');
   return { ...ctx, pathname, query: new URLSearchParams(search) };
 }
 
