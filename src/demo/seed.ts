@@ -239,7 +239,6 @@ export const seedSettings: SiteSettings = {
     { id: 'f6', q: { en: 'Can I change plan?', es: '¿Puedo cambiar de plan?' },
       a: { en: 'Yes. Upgrades apply immediately and you only pay the difference for the rest of the month. Downgrades apply at your next renewal.', es: 'Sí. Las mejoras se aplican al momento y solo pagas la diferencia del resto del mes. Las bajadas de plan se aplican en la siguiente renovación.' } },
   ],
-  logoName: null,
   heroImageName: null,
   portraitName: null,
 };
