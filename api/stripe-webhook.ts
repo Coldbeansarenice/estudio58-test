@@ -135,7 +135,11 @@ export async function POST(request: Request): Promise<Response> {
         const userId = await syncSubscription(typeof ref === 'string' ? ref : ref.id);
         if (event.type === 'invoice.payment_failed' && userId) {
           const m = await memberOf(userId);
-          await sendOnce('paymentFailed', (event.data.object as { id: string }).id, m.email, m.lang, { name: m.name });
+          const failed = event.data.object as { id: string; billing_reason?: string | null };
+          // A declined upgrade (api/_lib/upgrade.ts: pending_if_incomplete) changes nothing and isn't retried:
+          // say so, instead of the renewal wording ("Stripe will try again, update your card").
+          const kind = failed.billing_reason === 'subscription_update' ? 'upgradeFailed' : 'paymentFailed';
+          await sendOnce(kind, failed.id, m.email, m.lang, { name: m.name });
         }
         break;
       }
