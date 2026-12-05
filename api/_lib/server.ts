@@ -129,3 +129,29 @@ export function tierOfPrice(price: Stripe.Price | string | null | undefined): Ti
   const k = price.metadata?.e58;
   return TIERS.includes(k as Tier) ? (k as Tier) : null;
 }
+
+/**
+ * Creates a Stripe Checkout page that first asks the member to accept the Terms and to start access at once
+ * (EU rule for digital content: without this express consent, a consumer can cancel within 14 days for a full
+ * refund even after watching). The tick box needs a Terms URL in Stripe → Settings → Public details; if that
+ * isn't set, Stripe refuses it, and the page is created with the same wording above the pay button instead.
+ */
+export async function createCheckout(params: Stripe.Checkout.SessionCreateParams, lang: 'en' | 'es', origin: string) {
+  const terms = `${origin}/${lang}/legal/terms`;
+  const accept = lang === 'es'
+    ? `Acepto las [Condiciones de uso](${terms}) y pido acceso inmediato. Entiendo que, al empezar el acceso, pierdo mi derecho de desistimiento de 14 días.`
+    : `I agree to the [Terms of use](${terms}) and ask for access to start straight away. I understand that once access starts I lose my 14-day right to cancel.`;
+  const submit = lang === 'es'
+    ? 'Al pagar, aceptas las Condiciones de uso de Estudio 58 y pides acceso inmediato, por lo que pierdes el derecho de desistimiento de 14 días.'
+    : 'By paying you agree to the Estudio 58 Terms of use and ask for access straight away, so you lose the 14-day right to cancel.';
+  try {
+    return await stripe().checkout.sessions.create({
+      ...params,
+      consent_collection: { terms_of_service: 'required' },
+      custom_text: { terms_of_service_acceptance: { message: accept } },
+    });
+  } catch (e) {
+    if ((e as { type?: string }).type !== 'StripeInvalidRequestError') throw e;
+    return stripe().checkout.sessions.create({ ...params, custom_text: { submit: { message: submit } } });
+  }
+}
