@@ -5,6 +5,7 @@ import { newId } from '../../demo/store';
 import { coachingPlacesUsed } from '../../lib/access';
 import { Icon } from '../../components/Icon';
 import { Field, useToast } from '../../components/ui';
+import { ImageField } from './AdminContent';
 import { LANGS, TIERS, type Category, type FaqItem, type Localized, type SiteSettings } from '../../types';
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -58,12 +59,6 @@ export function AdminSettings() {
       toast(t('admin.settings.syncFailed'));
     }
   };
-  const fileName = (key: 'logoName' | 'heroImageName' | 'portraitName', label: string) => (
-    <Field label={label} hint={s[key] ? t('admin.videos.chosen', { name: s[key] }) : undefined}>
-      {(id) => <input id={id} type="file" accept="image/*" className="block w-full text-sm text-muted file:mr-3 file:min-h-10 file:rounded-[4px] file:border-0 file:bg-surface-2 file:px-4 file:text-fg"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) patch({ [key]: f.name } as Partial<SiteSettings>); }} />}
-    </Field>
-  );
   const travelSwitch = (
     <button role="switch" aria-checked={s.travelMode} onClick={() => { const v = !s.travelMode; patch({ travelMode: v }); void db.saveSettings({ travelMode: v }); toast(t('admin.settings.savedNote')); }}
       className="flex min-h-11 w-full items-center justify-between gap-4 rounded-[4px] border border-line bg-surface-2 px-4 text-left">
@@ -144,10 +139,9 @@ export function AdminSettings() {
       </Section>
 
       <Section title={t('admin.settings.brand')}>
-        {fileName('logoName', t('admin.settings.logo'))}
-        {fileName('heroImageName', t('admin.settings.hero'))}
-        {fileName('portraitName', t('admin.settings.portrait'))}
-        <p className="hint">{t('admin.videos.fileDemo')}</p>
+        <ImageField label={t('admin.settings.hero')} folder="brand" value={s.heroImageName} hue={40} onChange={(p) => patch({ heroImageName: p })} />
+        <ImageField label={t('admin.settings.portrait')} folder="brand" value={s.portraitName} hue={40} ratio="aspect-[4/5]" onChange={(p) => patch({ portraitName: p })} />
+        <p className="hint">{t('admin.settings.photosHint')}</p>
       </Section>
 
       <Section title={t('admin.settings.social')}>
