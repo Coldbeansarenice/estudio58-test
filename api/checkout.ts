@@ -3,7 +3,7 @@
 //   (api/_lib/upgrade.ts; part of this function because the Hobby plan allows 12 server functions).
 // Access is NOT given here: only the Stripe webhook (api/stripe-webhook.ts) unlocks a plan.
 import {
-  TIERS, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
+  TIERS, createCheckout, asLang, coachingUsed, customerFor, hasPaidAccess, isAdmin, json, originOf, priceFor, settings,
   stripe, stripeConfigured, subscriptionOf, userFrom, type Tier,
 } from './_lib/server.js';
 import { upgradeToCoaching } from './_lib/upgrade.js';
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
       if (s.mode === 'subscription') await stripe().checkout.sessions.expire(s.id).catch(() => undefined);
     }
     const origin = originOf(request);
-    const session = await stripe().checkout.sessions.create({
+    const session = await createCheckout({
       mode: 'subscription',
       customer,
       client_reference_id: user.id,
@@ -45,7 +45,7 @@ export async function POST(request: Request): Promise<Response> {
       locale: lang,
       success_url: `${origin}/${lang}/membership?checkout=success`,
       cancel_url: `${origin}/${lang}/membership?checkout=cancelled`,
-    });
+    }, lang, origin);
     return json(200, { url: session.url });
   } catch (e) {
     console.error('[checkout]', (e as { type?: string })?.type ?? 'error');
