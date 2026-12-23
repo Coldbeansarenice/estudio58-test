@@ -84,10 +84,14 @@ export function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden border-b border-line">
-        <PhotoPlaceholder className="absolute inset-0 -z-10 h-full w-full" label={t('demo.placeholderPhoto')} path={data.settings.heroImageName} />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
-        <div className="wrap flex min-h-[78dvh] flex-col justify-end pb-12 pt-24 sm:min-h-[70vh] sm:pb-16">
-          <h1 className="max-w-4xl text-[clamp(44px,11vw,104px)] font-extrabold leading-[0.92]">
+        {/* Phones: photo fills the top, text below. Wide screens: photo on the right, text on the left, so the face is never covered. */}
+        <div className="absolute inset-x-0 top-0 -z-10 h-[68%] lg:left-auto lg:h-full lg:w-[52%]">
+          <PhotoPlaceholder className="h-full w-full object-[50%_30%]" label={t('demo.placeholderPhoto')} path={data.settings.heroImageName} />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 via-35% to-transparent to-65% lg:via-transparent lg:via-25%" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-ink via-ink/25 via-40% to-transparent to-70% lg:block" />
+        </div>
+        <div className="wrap flex min-h-[92dvh] flex-col justify-end pb-12 pt-24 sm:pb-16 lg:min-h-[82vh]">
+          <h1 className="max-w-4xl text-[clamp(44px,11vw,104px)] font-extrabold leading-[0.92] lg:max-w-[50%] lg:text-[clamp(60px,6.4vw,92px)]">
             {l1}<br /><span className="text-gold">{l2}</span>
           </h1>
           <p className="mt-5 max-w-xl text-[17px] text-fg/85">{t('home.sub')}</p>
