@@ -139,7 +139,7 @@ export function HomePage() {
       </section>
 
       <section className="wrap grid items-center gap-8 py-14 md:grid-cols-2">
-        <PhotoPlaceholder className="aspect-[4/5] w-full rounded-[6px] border border-line" label={t('about.portrait')} path={data.settings.portraitName} />
+        <PhotoPlaceholder className="aspect-[4/5] w-full rounded-[6px] border border-line" label={t('about.portrait')} path="/photos/home-about.jpg" />
         <div>
           <h2 className="text-[40px] font-extrabold">{t('home.aboutTitle')}</h2>
           <p className="mt-2 text-muted">{t('about.sub')}</p>
