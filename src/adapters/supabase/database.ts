@@ -77,6 +77,7 @@ export const supabaseDb: DatabaseAdapter = {
 
   imageUrl(path) {
     if (!path || !path.includes('/')) return null; // demo-era file names aren't stored images
+    if (path.startsWith('/')) return path; // a photo shipped with the site (public/photos)
     return sb().storage.from('media').getPublicUrl(path).data.publicUrl;
   },
 
